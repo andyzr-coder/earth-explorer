@@ -1384,12 +1384,18 @@ body:is(.sailing,.learning) #lower{bottom:19px}
  })
  addEventListener('resize',()=>{if(dialog.open&&!closing)update()})
  $('eraReplay').onclick=()=>show(true)
- let watched=false
- try{watched=!!sessionStorage.getItem(seen)}catch{}
- if(location.hash==='#intro'||(!location.hash&&!document.body.dataset.industry&&!reduce.matches&&!watched)){
+ // Switching between the two links in the same tab doesn't reload the document.
+ function startIntro(){
    try{sessionStorage.setItem(seen,'yes')}catch{}
    show()
  }
+ addEventListener('hashchange',()=>{
+   if(location.hash==='#intro')startIntro()
+   else if(location.hash==='#globe')exit()
+ })
+ let watched=false
+ try{watched=!!sessionStorage.getItem(seen)}catch{}
+ if(location.hash==='#intro'||(!location.hash&&!document.body.dataset.industry&&!reduce.matches&&!watched))startIntro()
 })()
 </script>
 <script>;(async()=>{
