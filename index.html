@@ -861,6 +861,184 @@ body:is(.sailing,.learning) #lower{bottom:19px}
 }
 @media(max-height:640px) and (max-aspect-ratio:11/10){#eraNote{display:none}.eraStory{bottom:114px}}
 @media(prefers-reduced-motion:reduce){#deepTime{transition:none}}
+#eraGlobe{pointer-events:auto;cursor:grab;touch-action:none;outline:none}
+#eraGlobe.dragging{cursor:grabbing}
+#eraMapLabels,.eraShade{pointer-events:none}
+.eraShade{position:absolute;inset:0;background:linear-gradient(to right,#020915e8 2%,#020915ad 26%,transparent 49%),linear-gradient(0deg,#020915d9,transparent 22%,transparent 87%,#020915ad);transition:opacity .2s;opacity:0}
+#deepTime.zoomed .eraShade{opacity:1}
+.eraHeader,.eraStory{pointer-events:none}
+.eraHeader button,.eraStory button,.eraStory a{pointer-events:auto}
+#deepTime .eraStory{max-width:550px;top:46%;width:32%}
+#deepTime #eraTitle{font-size:clamp(26px,3.36vw,65px);text-wrap:balance;margin:16px 0}
+#deepTime #eraTitle.compactTitle{font-size:clamp(23px,2.6vw,50px)}
+.eraDescription{font-size:clamp(14px,1.11vw,20px);line-height:1.75;max-width:23em;color:#c9ddea;letter-spacing:.035em;min-height:3.6em}
+.eraDescription #eraNote{font:inherit;letter-spacing:inherit;display:inline;color:inherit}
+.eraDescription a{font-size:.84em;color:#98e1d6;white-space:nowrap;margin-left:5px}
+.eraActions,.eraTours,.eraLens,.eraPanelHead,#eraFilters,.eraMeta>div{display:flex;align-items:center}
+.eraActions{gap:10px;margin-top:clamp(15px,3vh,32px)}
+.eraActions button{border-radius:10px;border:1px solid #a2cbd34a;background:#102236cf;font-size:14px;letter-spacing:.02em;padding:0 15px;height:41px;gap:8px;white-space:nowrap}
+.eraActions button svg{color:#98efdb}
+.eraActions button:hover,.eraActions button.on,#eraList button:hover,#eraList button.active{border-color:#83dcc685;background:#184142d4;color:#a2efe0}
+.eraTours{gap:19px;margin-top:9px}
+.eraTours button{font-size:13px;height:34px;color:#9bd8d6;gap:5px;white-space:nowrap}
+.eraTours button:hover,.eraTours button[aria-pressed=true]{color:white;background:none;text-decoration:underline;text-underline-offset:5px}
+.eraTours button:not(#eraClear):after{content:"›";font-size:17px;line-height:1}
+#eraClear{color:#bdc9db}
+#eraClear:before{content:"×";font-size:16px}
+.eraLens{position:absolute;top:44%;right:clamp(14px,2.9vw,65px);transform:translateY(-50%);flex-direction:column;background:#061628ba;border:1px solid #a2d4de3d;border-radius:22px;overflow:hidden}
+.eraLens button{height:43px;width:42px;font:400 23px/1 system-ui}
+.eraLens output{font-size:11px;color:#bbd6e9;line-height:20px;font-variant-numeric:tabular-nums}
+#eraHome{border-top:1px solid #a2d4de3d}
+.eraMeta>div{gap:15px}
+#eraSpeed{font-size:12px;letter-spacing:.02em;color:#c5ddeb;border:1px solid #a2d4de47;border-radius:20px;padding:5px 10px;min-width:55px}
+#eraHint{font-size:12px;text-align:center;color:#bfd1df;letter-spacing:.04em}
+#deepTime .eraMeta{margin-bottom:3px}
+#eraPanel{display:flex;flex-direction:column;position:absolute;z-index:3;left:var(--pad);top:46%;transform:translateY(-50%);width:min(34vw,470px);max-height:65%;padding:17px 15px 12px;background:#081625f7;border:1px solid #b1cfeb38;border-radius:18px;box-shadow:0 16px 58px #01051160}
+#deepTime.panelOpen .eraStory{visibility:hidden}
+.eraPanelHead{justify-content:space-between;font-size:18px;padding-left:8px}
+#eraPanelClose{border-radius:50%;width:33px;height:33px;font:400 23px/1 system-ui}
+#eraPanel #eraPanelHint{font-size:13px;line-height:1.65;color:#bfd3e2;margin:8px}
+#eraFilters{gap:8px;margin:4px 6px 10px}
+#eraSearch{min-width:0;flex:1;height:38px;padding:0 10px;font:inherit;color:white;border-radius:9px;background:#ffffff0d;border:1px solid #97bccc4a}
+#eraNames{font-size:13px;color:#a1f1d9;padding:6px;border-radius:7px}
+#eraList{overflow:auto;scrollbar-width:thin;scrollbar-color:#446579 transparent;overscroll-behavior:contain}
+#eraList button{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;font-size:14px;min-height:44px;line-height:1.4;border-radius:8px;padding:9px 10px;gap:9px}
+#eraList button small{font-size:12px;color:#96e4d8;min-width:7em;white-space:nowrap}
+#eraList button span{flex:1}
+#eraList button em{font-size:12px;font-style:normal;color:#a7bcd0;text-align:right;max-width:50%}
+#eraList button:after{content:"›";color:#8aacca;font-size:17px}
+#eraList p{margin:10px}
+#deepTime[data-special="yes"] #eraTime{color:#f6da97}
+@media(max-width:1080px){
+ .eraActions button{padding:0 10px;height:38px;gap:6px;font-size:13px}
+ .eraTours{gap:11px}
+ #deepTime .eraStory{width:34%}
+ .eraDescription{line-height:1.6}
+ .eraLens{right:14px}
+ .eraLens button{width:37px;height:38px}
+}
+@media(max-width:840px){
+ .eraActions button{padding:0 8px;height:36px}
+ .eraActions button svg{height:15px;width:15px}
+ #eraPanel{width:42vw}
+ #eraHint{display:none}
+}
+@media(max-aspect-ratio:11/10){
+ #deepTime .eraStory{top:auto;bottom:max(17%,124px);width:auto;max-width:none}
+ #deepTime #eraTitle,#deepTime #eraTitle.compactTitle{margin:6px auto 7px;font-size:clamp(24px,5.3vw,36px)}
+ .eraDescription{margin:0 auto;min-height:3.2em;max-width:32em;font-size:clamp(12px,2.5vw,15px);line-height:1.55}
+ .eraActions,.eraTours{justify-content:center}
+ .eraActions{margin-top:11px}.eraTours{margin-top:3px;gap:15px}
+ #deepTime .eraLens{right:10px;top:30%}
+ #eraPanel{width:auto;left:4%;right:4%;top:auto;bottom:15%;max-height:67%;transform:none}
+ .eraShade{background:linear-gradient(0deg,#020915 29%,#020915db 44%,transparent 61%,transparent 88%,#020915cb)}
+ #eraHint{display:none}
+}
+@media(max-width:650px){
+ .eraActions button{padding:0 12px}
+ .eraMeta>div{gap:7px}
+ #eraSpeed{font-size:11px;padding:5px 6px;min-width:38px}
+ #deepTime .eraFoot{bottom:max(2.7vh,env(safe-area-inset-bottom),14px)}
+ #deepTime .eraStory{bottom:max(15.7%,113px)}
+ #deepTime .eraLens{right:8px}
+ .eraLens button{height:35px;width:34px}
+ .eraTours button{font-size:12px;height:29px}
+ #eraStatus{max-width:60%;text-align:right}
+}
+@media(max-height:700px) and (max-aspect-ratio:11/10){
+ #deepTime #eraNote{display:inline}
+ #deepTime #eraTitle,#deepTime #eraTitle.compactTitle{margin:4px auto;font-size:22px}
+ .eraActions{margin-top:6px}.eraActions button{height:32px}.eraTours{margin-top:0}
+ .eraDescription{font-size:12px;min-height:2.9em}
+ #deepTime .eraStory{bottom:107px}#eraTime{font-size:13px}
+}
+@media(max-height:590px) and (min-aspect-ratio:11/10){
+ #deepTime .eraStory{top:45%;bottom:auto;width:35%}
+ #deepTime #eraTitle,#deepTime #eraTitle.compactTitle{font-size:clamp(18px,3.1vw,28px);margin:4px 0 5px}
+ .eraDescription{font-size:12px;line-height:1.42;min-height:2.9em}
+ .eraActions{margin-top:6px;gap:5px}.eraActions button{height:31px;font-size:12px;padding:0 7px}
+ .eraTours{margin-top:1px;gap:8px}.eraTours button{height:26px;font-size:12px}
+ #eraPanel{width:48vw;max-height:80%}
+ #deepTime .eraMeta{margin:0}
+ #eraHint{display:none}
+}
+@media(max-width:700px) and (min-aspect-ratio:11/10){.eraActions button svg{display:none}.eraActions button{padding:0 5px}.eraTours{gap:6px}.eraTours button{font-size:11px}#deepTime .eraStory{width:38%}}
+@media(max-height:420px) and (min-aspect-ratio:11/10){
+ .eraHeader{top:6px}.eraHeader .eraBrand{font-size:15px}.eraHeader .eraBrand svg{height:28px}
+ #deepTime .eraStory{top:42%}
+ #deepTime .eraFoot{bottom:5px}
+ #deepTime .eraTours button{height:24px}
+ #deepTime #eraTitle{font-size:18px}
+}
+#eraSub{font-size:14px;margin:14px 0 0;color:#f6d692;letter-spacing:.09em}
+#deepTime #eraSearch{display:block}
+#eraPeers{display:block;pointer-events:auto;color:#c0efe6;font:500 13px "Microsoft YaHei UI",sans-serif;border:1px solid #84c3cb4d;border-radius:9px;background:#0a2130;padding:7px 10px;margin:-3px 0 13px;max-width:96%;width:180px;cursor:pointer}
+@media(max-aspect-ratio:11/10){#deepTime #eraPeers{font-size:12px;margin:6px auto;width:154px;padding:4px 7px}}
+@media(max-height:530px) and (min-aspect-ratio:11/10){#deepTime #eraPeers{font-size:10px;padding:1px 5px;margin:3px 0;width:134px}}
+#eraSub:not([hidden])+#eraTitle{margin-top:9px}
+#deepTime .eraActions{gap:7px}
+#deepTime .eraActions button{padding:0 10px;gap:6px}
+#eraStep{gap:8px;font-size:12px;min-width:112px;justify-content:center;letter-spacing:0;color:#e7f3ff;font-variant-numeric:tabular-nums}
+#eraStep button{width:28px;height:28px;font:400 22px/1 Arial;border:1px solid #83b7bd55;border-radius:50%}
+#eraStep span{min-width:44px;text-align:center}
+#deepTime .eraTours{gap:15px}
+#deepTime .eraTours button{font-size:13px}
+#eraPanel #eraList button small{min-width:6.4em}
+#eraPanel #eraList button em{max-width:41%}
+#eraPanel #eraList button{gap:5px}
+#eraPanel button:focus-visible{outline-color:#86c6c6}
+#eraList button:focus-visible{outline-offset:-2px}
+#deepTime[data-mode="life"] #eraTime,#deepTime[data-mode="past"] #eraTime{color:#a4f0e4}
+#deepTime .eraStory{width:33.5%}
+@media(max-width:1160px){#deepTime .eraActions button{padding:0 9px;font-size:13px}#deepTime .eraActions svg{display:none}#deepTime .eraTours{gap:12px}#deepTime .eraTours button{font-size:12px}}
+@media(max-width:930px){#deepTime .eraActions button{padding:0 7px;font-size:12px;height:32px}#deepTime .eraTours{gap:9px}#deepTime .eraTours button{font-size:11px}#eraSub{font-size:12px}}
+@media(max-aspect-ratio:11/10){
+ #deepTime .eraStory{width:auto}
+ #deepTime .eraDescription{font-size:clamp(13px,2.2vw,15px);line-height:1.5}
+ #eraSub{margin:6px 0 0;color:#fdd898;font-size:12px}
+ #deepTime #eraTitle,#deepTime #eraTitle.compactTitle{margin:4px auto;font-size:clamp(22px,5.3vw,32px)}
+ #deepTime .eraActions button{font-size:13px;padding:0 11px;height:35px}
+ #deepTime .eraTours button{font-size:12px}
+ #eraStep{position:absolute;right:0;bottom:100%}
+ #deepTime .eraMeta:has(#eraStep:not([hidden])) #eraStatus{display:none}
+ #deepTime .eraMeta:has(#eraStep:not([hidden])) #eraStep{position:static}
+ #deepTime .eraHeader{top:14px}
+ #eraPanel #eraList button{font-size:13px}
+ #deepTime .eraStory{bottom:max(16%,110px)}
+ #deepTime .eraTours{gap:13px}
+ #deepTime #eraMarks button:nth-child(2),#deepTime #eraMarks button:nth-child(4),#deepTime #eraMarks button:nth-child(5):not(:last-child){display:none}
+}
+@media(max-width:650px){
+ #deepTime #eraMarks button:last-child{display:block}
+ #deepTime .eraActions{margin-top:8px}
+ #deepTime .eraDescription{font-size:12.5px}
+ #deepTime .eraTours{gap:9px}
+ #deepTime .eraTours button{font-size:11px}
+ #deepTime .eraActions button{padding:0 9px;height:32px;font-size:12px}
+ #deepTime .eraActions{gap:6px}
+ #deepTime .eraTours button{gap:2px}
+ #deepTime .eraMeta:has(#eraStep:not([hidden])) #eraStatus{display:none}
+}
+@media(max-height:530px) and (min-aspect-ratio:11/10){
+ #deepTime .eraActions button{padding:0 5px;font-size:11px;height:28px}
+ #deepTime .eraActions svg{display:none}#deepTime .eraActions{gap:4px}
+ #deepTime .eraTours{gap:6px}#deepTime .eraTours button{font-size:11px}
+ #deepTime #eraSub{margin-top:3px;font-size:11px}#deepTime #eraTitle{font-size:17px;line-height:1.2}
+ #deepTime .eraDescription{font-size:11px;line-height:1.4}
+ #deepTime .eraStory{width:38%;top:44%}
+}
+@media(max-height:395px) and (min-aspect-ratio:11/10){
+ #deepTime .eraBrand{visibility:hidden}#deepTime .eraStory{top:39%}
+ #deepTime .eraDescription{font-size:10.5px}
+}
+@media(max-height:700px) and (max-aspect-ratio:11/10){
+ #deepTime .eraStory{bottom:102px}
+ #deepTime .eraDescription{font-size:12px;line-height:1.38}
+ #deepTime #eraSub{margin-top:4px}
+ #deepTime .eraActions{margin-top:5px}
+ #deepTime .eraFoot{bottom:9px}
+}
+@media(max-width:365px){#deepTime .eraTours{gap:6px}#deepTime .eraActions button{padding:0 6px}#deepTime .eraTours button{font-size:10px}}
 </style>
 </head>
 <body>
@@ -1144,9 +1322,12 @@ body:is(.sailing,.learning) #lower{bottom:19px}
   <p><strong>先转动地球。</strong> 拖动旋转，滚轮或双指缩放，双击拉近。按住右键上下拖动，或用双指同向上下滑动，就能从侧面看山脊。点指北针回到朝北俯视。</p>
   <p><strong>沿途看看。</strong> 从「专题」进入水文，选一条河跟随水流。点「航线」看船经过哪些港口和海峡。用顶部搜索框查地名或企业。</p>
   <p><strong>比较不同地区。</strong> 点「地理」查看气候、经济作物、宗教和文化，放大后可切换省或州。点「产业」按行业筛选企业。点「地名」显示标注，在「图层」中打开政区或调整海浪。</p>
-  <div class="quickLinks"><button id="eraReplay">▶ 重播大陆漂移</button><a target="_blank" rel="noopener" href="#everest">侧看珠峰</a><a target="_blank" rel="noopener" href="#yangtze-flow">沿长江走</a><a target="_blank" rel="noopener" href="#industry-map">全球产业</a></div>
+  <div class="quickLinks"><button id="eraReplay">▶ 重播大陆漂移</button><a target="_blank" rel="noopener" href="#life">生命演化</a><a target="_blank" rel="noopener" href="#history">人类历史</a><a target="_blank" rel="noopener" href="#everest">侧看珠峰</a><a target="_blank" rel="noopener" href="#yangtze-flow">沿长江走</a><a target="_blank" rel="noopener" href="#industry-map">全球产业</a></div>
  </div>
+ <p><strong>看古地球。</strong> 片头里直接拖动就会暂停，滚轮或双指缩放。点「地质瞬间」可看大陆碰撞与裂谷。点「生命演化」看代表性化石，再从「人类历史」切换到遗址与历史政权。点左右箭头逐站查看，按空格连续播放。点「同一年代」或球上的名称可查看其他地点。</p>
  <details><summary>片头年代与数据来源</summary>
+ <p>化石点按今天的产地和 PaleoMAP v19o_r1c 板块旋转模型回推。年代和地点均为近似值。点位只举一个发现地点，动物剪影是识别符号，大小和体色仅作示意。每站附资料链接。</p>
+ <p>人类历史用现代海岸线作位置参考。先展示三处考古遗址，再选取公元前 1250 年至公元 1910 年间的 14 个年代。用历史通称或当时的名称标出部分政权、地方行政中心和聚落，不画历史疆界。地方政权及殖民地的标记不代表独立地位。详情附资料链接。</p>
  <p>时间轴从约 5.35 亿年前的寒武纪开始。在时间轴上拖动或点年代可停在任意时期，点播放键继续，按 Esc 返回地图。普通入口每个标签页会话自动播放一次。开启系统的减少动态效果选项后，仍可手动重播。</p>
  <p>依据 A. T. Kocsis 和 C. R. Scotese 的 <a href="https://doi.org/10.5281/zenodo.7994000" target="_blank" rel="noopener">PaleoMAP PaleoCoastlines v7.3</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）制作。将 81 期海岸线转成栅格，按各期间的年代差做连续插值。海岸线变化也受海平面影响，画面中的缓动、地表纹理和颜色是示意，不能用来推算精确的板块运动轨迹、海拔或植被。<a href="https://doi.org/10.1016/j.earscirev.2020.103463" target="_blank" rel="noopener">查看原研究</a></p></details>
  <p id="bizSources"><b>全球产业地图</b>　点「产业」开启，按行业和总部地区筛选，或搜索企业、产品、城市和部分服务市场。点数字展开企业，点名称查看详情。「区域科技」选取面向当地或区域市场的科技企业。「有份额数据」只展示有百分比来源的样本。不同地区的交易额、订阅数和引荐流量各有统计范围，不宜直接排名。注册用户和活跃用户单独展示。</p>
@@ -1190,18 +1371,39 @@ body:is(.sailing,.learning) #lower{bottom:19px}
 </dialog>
 <div id="boot"><div class="loader"></div><p>正在载入全球地形</p></div>
 <dialog id="deepTime" aria-labelledby="eraTitle">
-  <canvas id="eraGlobe" aria-hidden="true"></canvas>
+  <canvas id="eraGlobe" tabindex="0" aria-label="古地球。拖动旋转，滚轮或双指缩放。也可用方向键旋转、加减键缩放。"></canvas>
+  <div class="eraShade"></div>
+  <canvas id="eraMapLabels" aria-hidden="true"></canvas>
   <div class="eraHeader">
     <div class="eraBrand"><svg width="37" height="37" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><g transform="rotate(24 22 22)"><circle cx="22" cy="22" r="16.5"/><ellipse cx="22" cy="22" rx="7.5" ry="16.5"/><path d="M7.6 14Q22 19 36.4 14M7.6 30Q22 25 36.4 30"/></g><path d="M7 19C-8 33 8 36 28 24C45 14 46 5 31 10" stroke-width="1.7"/><circle cx="34" cy="20" r="2.7" fill="currentColor" stroke="none"/></svg>地球漫游<span>大陆漂移</span></div>
     <button id="eraSkip" autofocus><span>跳过片头</span><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M2 10H17M10 3L17 10L10 17"/></svg></button>
   </div>
   <div class="eraStory">
     <div id="eraTime">距今 5.35 亿年</div>
-    <h1 id="eraTitle">远古的海陆</h1>
-    <p id="eraNote">冈瓦纳大陆横跨南半球，大片浅海淹没了陆地边缘。</p>
+    <div id="eraSub" hidden></div><h1 id="eraTitle">远古的海陆</h1>
+    <select id="eraPeers" hidden aria-label="查看同一年代的政权和活动中心"></select>
+    <div class="eraDescription"><p id="eraNote">冈瓦纳大陆横跨南半球，大片浅海淹没了陆地边缘。</p><a id="eraSource" target="_blank" rel="noopener" hidden></a></div>
+    <div class="eraActions">
+      <button id="eraEvents" aria-controls="eraPanel" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg>地质瞬间</button>
+      <button id="eraPlaces" aria-controls="eraPanel" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M17 8c0 5-7 10-7 10S3 13 3 8a7 7 0 1 1 14 0Z"/><circle cx="10" cy="8" r="2.2"/></svg>生命演化</button>
+      <button id="eraHistory" aria-controls="eraPanel" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 7L10 2L18 7H2ZM5 9V15M10 9V15M15 9V15M2 17H18"/></svg>人类历史</button>
+    </div>
+    <div class="eraTours"><button id="eraCambrian">寒武纪</button><button id="eraDino">恐龙时代</button><button id="eraTang">唐与吐蕃</button><button id="eraClear" hidden>回到片头</button></div>
+  </div>
+  <section id="eraPanel" hidden aria-label="时间与专题目录">
+    <div class="eraPanelHead"><strong id="eraPanelTitle"></strong><button id="eraPanelClose" title="关闭列表" aria-label="关闭列表">×</button></div>
+    <p id="eraPanelHint"></p>
+    <div id="eraFilters" hidden><input type="search" placeholder="搜索生物名或古代政权" id="eraSearch" aria-label="搜索参考地点" maxlength="50"><button id="eraNames">清空</button></div>
+    <div id="eraList"></div>
+  </section>
+  <div class="eraLens" aria-label="观察视角">
+   <button id="eraPlus" aria-label="放大" title="放大">+</button>
+   <output id="eraScale">1×</output>
+   <button id="eraMinus" aria-label="缩小" title="缩小">−</button>
+   <button id="eraHome" title="复位视角" aria-label="复位视角"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.3"/><path d="M10 1v4m0 10v4m5-9h4M1 10h4"/><circle cx="10" cy="10" r="1"/></svg></button>
   </div>
   <div class="eraFoot">
-    <div class="eraMeta"><span id="eraPeriod">寒武纪</span><span id="eraStatus">正在载入古海岸线</span></div>
+    <div class="eraMeta"><div><span id="eraPeriod">寒武纪</span><button id="eraSpeed" title="调整播放速度" aria-label="调整播放速度">1× 速度</button></div><div id="eraStep" hidden><button id="eraBack" title="上一站">‹</button><span id="eraPosition"></span><button id="eraNext" title="下一站">›</button></div><span id="eraHint">拖动旋转 · 滚轮缩放</span><span id="eraStatus">正在载入古海岸线</span></div>
     <div class="eraScrub">
       <button id="eraPlay" aria-label="暂停" title="暂停"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path id="eraGlyph" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button>
       <div class="eraTrack">
@@ -1219,10 +1421,12 @@ body:is(.sailing,.learning) #lower{bottom:19px}
  const $=id=>document.getElementById(id),dialog=$('deepTime'),slider=$('eraSeek'),button=$('eraPlay'),canvas=$('eraGlobe')
  const ages=[0,5,10,15,20,25,30,35,40,45,50,60,65,70,80,85,90,95,105,120,125,130,135,140,150,155,160,165,170,180,185,195,200,205,220,230,240,245,250,255,260,265,270,275,285,295,300,305,310,320,325,340,355,365,375,385,390,400,410,415,420,425,430,435,440,445,450,455,465,470,475,480,485,490,495,500,505,510,515,525,535],shader="#version 300 es\nprecision highp float;\nprecision highp sampler2DArray;\nout vec4 color;\nuniform vec2 screen;\nuniform vec2 center;\nuniform vec2 rotation;\nuniform float radius;\nuniform float focal;\nuniform vec3 pair;\nuniform sampler2DArray coast;\nuniform sampler2D grain;\nconst float PI=3.141592654;\nfloat rand(vec2 p){\n vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));\n q+=dot(q,q.yzx+33.33);\n return fract((q.x+q.y)*q.z);\n}\nvec3 sky(vec2 xy,float d){\n float h=max(0.,d-1.);\n vec3 deep=vec3(.009,.023,.052)+vec3(.013,.047,.091)*exp(-1.55*h);\n float a=exp(-h*4.);\n vec2 t=xy*900./max(screen.y,630.);\n vec2 id=floor(t/9.);\n float seed=rand(id),s=length(mod(t,9.)-vec2(1.5+rand(id+130.)*6.,1.5+rand(id+5.)*6.));\n float star=smoothstep(.855,1.,seed)*exp(-s*s*2.15)*(.23+pow(seed,80.)*.65);\n vec3 glow=vec3(.055,.23,.46)*exp(-h*24.)+vec3(.18,.49,.72)*exp(-h*140.);\n return deep+vec3(.095,.19,.29)*a*.52+glow*(.74+.3*normalize(xy-center).y)+star*vec3(.85,.94,1.);\n}\nvoid main(){\n vec2 xy=gl_FragCoord.xy;\n vec2 px=(xy-center)/radius;\n float d=length(px);\n if(d>1.){color=vec4(sky(xy,d),1.);return;}\n // Intersect each perspective ray with the unit sphere in view coordinates.\n float c=sqrt(1.+(focal/radius)*(focal/radius));\n vec3 eye=vec3(0.,0.,c),ray=normalize(vec3(xy-center,-focal));\n float h=-dot(ray,eye);\n vec3 n=normalize(eye+ray*(h-sqrt(max(0.,h*h+1.-c*c))));\n float lat=rotation.y;\n vec3 q=vec3(n.x,n.y*cos(lat)+n.z*sin(lat),n.z*cos(lat)-n.y*sin(lat));\n vec2 uv=vec2((atan(q.x,q.z)+rotation.x)/(2.*PI)+.5,.5-asin(clamp(q.y,-1.,1.))/PI);\n float k=mix(texture(coast,vec3(uv,pair.x)).r,texture(coast,vec3(uv,pair.y)).r,pair.z);\n float dist=(k*255.-128.)/6.;\n vec2 p=uv*vec2(2.,1.);\n float a=texture(grain,vec2(p.x*.5,p.y*.36)).r;\n float b=texture(grain,p).g;\n float f=texture(grain,p*2.).r;\n float m=texture(grain,p*4.).g;\n float detail=(b-.5)*.42+(f-.5)*.28+(m-.5)*.18;\n float landDist=dist+detail;\n float mask=smoothstep(-.23,.23,landDist);\n // The relief and lighting are illustrative. Shorelines are derived from the reconstructed paleogeographic maps.\n float ridge=1.-abs(2.*a-1.);\n float rock=pow(ridge,.65)*.37+b*.22+f*.18+m*.1;\n float height=smoothstep(-.8,1.5,landDist)*(.55+rock*1.4)+.06*landDist;\n vec2 slope=vec2(dFdx(height),dFdy(height))*min(2.,radius/258.);\n vec3 normal=normalize(n-vec3(slope,0.)*.91);\n vec3 L=normalize(vec3(-.68,.74,.66));\n float sun=dot(n,L);\n float lit=clamp(dot(normal,L)*.76+.52,.18,1.25);\n vec3 sand=vec3(.83,.69,.46),green=vec3(.19,.41,.29);\n vec3 land=mix(green,sand,smoothstep(.025,.69,abs(q.y)+detail*.65+(a-.5)*.53));\n land=mix(land,vec3(.55,.42,.28),smoothstep(.47,.76,rock)*.72);\n land=mix(land,vec3(.99,.92,.75),smoothstep(.67,.84,rock)*.9);\n land=mix(land,vec3(.89,.83,.62),.64*exp(-abs(landDist)*1.23));\n land*=lit*(.99+detail*.54);\n float shelf=exp(min(0.,landDist)*.26);\n vec3 water=mix(vec3(.02,.14,.26),vec3(.065,.49,.56),shelf);\n water+=vec3(.18,.34,.25)*exp(-abs(landDist)*1.48);\n water*=.92+detail*.14+(a-.5)*.09;\n float reflection=pow(max(dot(reflect(ray,n),L),0.),35.);\n water=water*(.56+.55*max(sun,0.))+vec3(.56,.76,.84)*reflection*.44;\n vec3 surf=mix(water,land,mask);\n float edge=1.-clamp(dot(n,-ray),0.,1.);\n surf=mix(surf,vec3(.145,.46,.78),.52*pow(edge,2.3));\n surf+=vec3(.35,.64,.82)*pow(edge,5.)*(.63+.37*sun);\n surf+=vec3(.012,.03,.05)*(.5-sun);\n float coverage=smoothstep(0.,1.,(1.-d)*radius);\n color=vec4(mix(sky(xy,1.),surf,coverage),1.);\n}\n",duration=23500,seen='earth:continental-history:v1'
  const stages=[
-  [460,'远古的海陆','冈瓦纳大陆横跨南半球，大片浅海淹没了陆地边缘。'],
-  [360,'大陆靠近','海洋在一些大陆之间收窄，分散的陆块逐渐靠近。'],
+  [490,'远古的海陆','冈瓦纳大陆横跨南半球。寒武纪的海中，奇虾挥动着两条带刺的前肢捕猎。'],
+  [415,'浅海中的猎手','三叶虫在海底活动。志留纪的海蝎用桨一样的附肢划水。'],
+  [360,'披甲的巨鱼','大陆间的海洋逐渐收窄。泥盆纪晚期，邓氏鱼已经能用锋利的骨板咬碎猎物。'],
   [295,'陆块汇聚','南方的冈瓦纳大陆与北方的陆块相遇，山地在碰撞带隆起。'],
-  [200,'盘古大陆','今天的非洲与南美洲仍连在一起，巨大的泛大洋环绕着它们。'],
+  [252,'盘古大陆','今天的非洲与南美洲仍连在一起。陆地上有背着高帆的异齿龙，也有长着剑齿的猎手。'],
+  [200,'恐龙登场','二叠纪末的大灭绝重塑了生命世界。三叠纪晚期，早期恐龙开始在盘古大陆上奔跑。'],
   [145,'大陆裂开','北美洲和非洲之间出现新的洋盆，大西洋开始形成。'],
   [85,'大西洋扩张','南美洲西移。看非洲西岸与南美洲东岸，两侧的轮廓依然相似。'],
   [45,'印度向北','印度板块向欧亚大陆靠近，两者之间的特提斯洋逐渐缩小。'],
@@ -1241,6 +1445,419 @@ body:is(.sailing,.learning) #lower{bottom:19px}
    const a=views[i-1],b=views[i],t=(a[0]-ma)/(a[0]-b[0])
    return [1,2].map(j=>mix(a[j],b[j],mix(t,ease(t),.56))*Math.PI/180)
  }
+ // This module shares the intro closure. All of its data is embedded, also for file: URLs.
+ const {events,life,history:archives}={"events":[{"age":535,"title":"寒武纪的冈瓦纳大陆","note":"寒武纪初，非洲、南美洲和南极洲等陆块同属广阔的冈瓦纳大陆。先看南半球连成一片的陆地，再找找北半球有多少陆地露出海面。","source":"https://www.nps.gov/articles/000/cambrian-period.htm","credit":"美国国家公园管理局"},{"age":445,"title":"冰川扩张，海岸外移","note":"奥陶纪末，冈瓦纳大陆靠近南极的地方形成大片冰川，海平面随之下降。把时间往回拨五百万年再向前看，找一找南方大陆边缘新露出的陆地。","source":"https://www.nps.gov/articles/000/ordovician-period.htm","credit":"美国国家公园管理局"},{"age":300,"title":"盘古大陆逐渐聚合","note":"非洲陆块与古北美大陆逐渐碰撞，挤压抬升了阿巴拉契亚山地。回看石炭纪早期，留意两块大陆之间的海面怎样变窄。","source":"https://www.usgs.gov/geology-and-ecology-of-national-parks/geology-great-smoky-mountains-national-park","credit":"美国地质调查局"},{"age":250,"title":"盘古大陆的轮廓","note":"大部分陆块已连成盘古大陆，东侧的特提斯洋深入大陆腹地。沿着海岸从北向南看，整片大陆像不像一个开口朝东的字母Ｃ？","source":"https://www.nps.gov/articles/000/permian-period.htm","credit":"美国国家公园管理局"},{"age":230,"title":"华北、华南相遇与秦岭造山","note":"三叠纪，华北地块、秦岭地块与华南的扬子地块相继碰撞，秦岭造山带逐步形成。回看盘古大陆东缘，留意散落的陆块怎样靠拢。","source":"https://geology.nju.edu.cn/CN/abstract/abstract9920.shtml","credit":"《高校地质学报》"},{"age":170,"title":"盘古大陆裂开","note":"盘古大陆解体时，北美洲与非洲之间逐渐出现新的洋盆。沿着北美洲东岸寻找狭长的海面，再向南看，南美洲和非洲还连在一起。","source":"https://www.usgs.gov/faqs/what-was-pangea","credit":"美国地质调查局"},{"age":120,"title":"南大西洋打开","note":"白垩纪早期，南美洲与非洲逐渐分离，南大西洋开始形成。沿两块大陆之间的海面从南向北看，哪一端已经敞开，哪一端仍然相连？","source":"https://pubs.usgs.gov/publication/fs20263066/full","credit":"美国地质调查局"},{"age":80,"title":"印度与马达加斯加分离","note":"晚白垩世，原本相连的印度次大陆与马达加斯加岛已经分开。找到非洲东南面的长岛，再向东看，隔海相望的较大陆块就是印度次大陆。","source":"https://insa.nic.in/writereaddata/UpLoadedFiles/PINSA/2016_Art39.pdf#page=2","credit":"印度国家科学院"},{"age":65,"title":"印度板块向北漂移","note":"印度板块快速北移，印度次大陆与亚洲之间的特提斯洋逐渐缩小。向前拖动时间轴，看它怎样远离马达加斯加岛、靠近亚洲南缘。","source":"https://pubs.usgs.gov/gip/dynamic/himalaya.html","credit":"美国地质调查局"},{"age":45,"title":"喜马拉雅山脉隆起","note":"印度板块与欧亚板块持续碰撞，地壳受到挤压而增厚，喜马拉雅山脉逐渐隆起。对照北漂时的画面，看印度次大陆北端怎样接上亚洲。","source":"https://pubs.usgs.gov/gip/dynamic/himalaya.html","credit":"美国地质调查局"},{"age":35,"title":"澳洲大陆远离南极洲","note":"澳洲大陆与南极洲分离后加速北移，两者之间的海域逐渐拓宽。把时间往回拨到白垩纪末，比较澳洲大陆南岸与南极洲之间的距离。","source":"https://www.antarctica.gov.au/about-antarctica/geography-and-geology/geology/antarctic-prehistory/","credit":"澳大利亚南极局"},{"age":15,"title":"红海裂谷张开","note":"阿拉伯板块与非洲板块逐渐分离，海水进入裂谷，形成狭长的红海。沿非洲东北岸找一条从西北伸向东南的窄海，再和今天的宽度比较。","source":"https://pubs.usgs.gov/gip/dynamic/understanding.html","credit":"美国地质调查局"},{"age":0,"title":"亚洲东缘的弧形列岛","note":"日本列岛的部分陆块曾连着欧亚大陆，随着地壳拉伸，两者之间逐渐形成日本海。沿亚洲东岸找到弧形岛链，再回看三千五百万年前的海岸。","source":"https://www.u-tokyo.ac.jp/focus/en/features/z0405_00023.html","credit":"东京大学"}],"life":[{"id":"cheng","age":520,"title":"昆明澄江虾","site":"小石坝","group":"寒武纪 · 早期节肢动物","note":"它用一排排小腿游走在海底。小石坝的化石连腹部神经索和细小分支都保留下来，让人看见五亿多年前的动物怎样把身体各节连在一起。","source":"https://www.cam.ac.uk/research/news/520-million-year-old-fossilised-nervous-system-is-most-detailed-example-yet-found","point":[162,35.2]},{"id":"anomaly","age":508,"title":"奇虾","site":"伯吉斯页岩","group":"寒武纪 · 海洋捕食者","note":"那时还没有鲨鱼。奇虾靠身体两侧的叶片游动，用头前两条带刺的附肢抓取猎物。科学家曾把它的口器、附肢和躯干当成几种不同的动物。","source":"https://burgess-shale.rom.on.ca/fossils/anomalocaris-canadensis/","point":[-80.1,-0.2]},{"id":"trilobite","age":450,"title":"三叶虫","site":"辛辛那提一带","group":"奥陶纪 · 海底居民","note":"海底爬行着带硬壳的节肢动物。从背面看，中央一条隆起，两侧各有一叶。这里出土的 Isotelus 属是三叶虫中的大个子。","source":"https://ohiodnr.gov/discover-and-learn/safety-conservation/about-odnr/geologic-survey/educational-resources/isotelus-fossil","point":[-59.5,-25.6]},{"id":"eurypterus","age":423,"title":"海蝎","site":"伯蒂地层","group":"志留纪 · 水生节肢动物","note":"看看最后一对足，它们像宽扁的桨。广翅鲎可以划水，也能用前面的足在水底走动。今天叫它海蝎，是因为它的外形像蝎子。","source":"https://www.fossilguy.com/gallery/invert/arthropod/eurypterid/","point":[-41.7,-28.4]},{"id":"dunk","age":360,"title":"邓氏鱼","site":"克利夫兰页岩","group":"泥盆纪 · 披甲猎手","note":"它的头和胸裹着一块块骨甲，嘴里有能相互咬合的锋利骨板。它和早期鲨鱼生活在同一片海中，位于当地食物网的高处。","source":"https://www.cmnh.org/science-conservation-collections/science/earth-sciences/projects/saving-a-lost-ecosystem","point":[-29.9,-27.5]},{"id":"arthro","age":326,"title":"巨型节胸蜈蚣","site":"豪威克湾","group":"石炭纪 · 陆地巨型节肢动物","note":"这类千足虫的近亲能长到两米以上。当时这片土地靠近赤道。崖壁掉落的一块岩石里留着部分外骨骼，研究者由此推算出它的体型。","source":"https://www.nhm.ac.uk/discover/news/2021/december/worlds-largest-terrestrial-arthropod-was-car-sized-millipede.html","point":[4.9,-0.8]},{"id":"dimetrodon","age":285,"title":"异齿龙","site":"红层化石区","group":"二叠纪 · 合弓类捕食者","note":"长长的脊椎棘撑起一面背帆，口中不同形状的牙齿适于捕食。异齿龙比恐龙出现得更早。在演化树上，它和哺乳动物的亲缘更近。","source":"https://www.fieldmuseum.org/page/fossil-non-mammalian-synapsid-collection-field-museum","point":[-30.3,-1.3]},{"id":"gorgon","age":252,"title":"丽齿兽","site":"卡鲁盆地","group":"二叠纪末 · 剑齿猎手","note":"长犬齿和强壮的头骨使它成为陆地上的大型猎手。卡鲁盆地的化石显示，在二叠纪末大灭绝前夕，占据顶级捕食者位置的类群曾接连更替。","source":"https://www.fieldmuseum.org/about/press/fossils-of-a-saber-toothed-top-predator-reveal-a-scramble-for-dominance","point":[-24.6,-63.5]},{"id":"coelo","age":210,"title":"腔骨龙","site":"幽灵牧场","group":"三叠纪 · 早期恐龙","note":"身形轻巧、双足奔跑的肉食恐龙已在河流附近活动。这里发现了大量腔骨龙骨骼，大小不一的标本让人能比较它们从幼年到成年的变化。","source":"https://home.nps.gov/articles/000/nnl-dinosaurs.htm","point":[-49.7,14.2]},{"id":"allo","age":150,"title":"异特龙","site":"卡内基采石场","group":"侏罗纪 · 大型肉食恐龙","note":"暴龙还要再过八千多万年才会出现。此时的异特龙已有弯曲的锯齿状牙齿。这里的河道沉积还保存了梁龙和剑龙等植食恐龙的骨骼。","source":"https://www.nps.gov/dino/planyourvisit/quarry-exhibit-hall.htm","point":[-61.7,37.1]},{"id":"stego","age":150,"title":"剑龙","site":"恐龙国家纪念地采石场","group":"侏罗纪 · 植食恐龙","note":"从背部一路排开的骨板到尾尖的长刺，剑龙的轮廓格外好认。它低头取食植物，面对大型肉食恐龙时，带刺的尾巴可以用来防御。","source":"https://www.nps.gov/places/stegosaurus-ungulates.htm","point":[-61.7,37.1]},{"id":"micro","age":120,"title":"小盗龙","site":"九佛堂组","group":"白垩纪 · 有羽恐龙","note":"它的前肢和后肢都长有长羽，看起来像有四只翅膀。后腿上的不对称羽毛能够产生空气动力，研究者据此探索恐龙如何在空中移动。","source":"https://www.amnh.org/explore/news-blogs/microraptor-gui-four-winged-dinosaur","point":[120.8,45.2]},{"id":"raptor","age":75,"title":"伶盗龙","site":"戈壁沙漠","group":"白垩纪 · 小型猎手","note":"一具伶盗龙化石的后足镰刀爪仍抵着原角龙颈部，前肢却被对方的喙咬住。两具骨架保留了这场捕食与反击的瞬间。","source":"https://www.amnh.org/explore/ology/paleontology/fighting-dinos2","point":[92,42.8]},{"id":"trex","age":67,"title":"暴龙（霸王龙）","site":"地狱溪组","group":"白垩纪末 · 大型肉食恐龙","note":"著名标本「苏」身长约十二米，巨大的头骨和粗壮牙齿能对付大型猎物。约六千六百万年前的灭绝事件终结了非鸟恐龙的时代，鸟类延续下来。","source":"https://www.fieldmuseum.org/blog/how-well-do-you-know-sue","point":[-75.8,51.6]},{"id":"boa","age":60,"title":"泰坦巨蟒","site":"塞雷洪煤矿区","group":"古新世 · 热带巨蛇","note":"非鸟恐龙灭绝后，热带雨林的河流里出现了身长超过十米的巨蛇。只凭一节节粗大的脊椎骨，研究者就能与现生蛇类比较，估算它的身长。","source":"https://www.si.edu/newsdesk/releases/world-s-largest-snake-discovered-fossilized-rainforest","point":[-59.1,8.5]},{"id":"whale","age":37,"title":"早期鲸类","site":"鲸鱼谷","group":"始新世 · 返回海洋的哺乳动物","note":"今天的沙漠里埋着古鲸骨架。这些已经习惯水中生活的哺乳动物仍保留很小的后肢，记录了它们的祖先从陆地重返海洋的过程。","source":"https://whc.unesco.org/en/list/1186/","point":[26,24.3]},{"id":"meg","age":10,"title":"巨齿鲨","site":"盖恩斯维尔一带","group":"中新世 · 海洋巨型捕食者","note":"鲨鱼的软骨不易保存，牙齿却能留下来。研究者把巨齿鲨宽大的锯齿状牙齿与现生鲨鱼比较，借此估算这种海洋猎手的体长。","source":"https://www.floridamuseum.ufl.edu/discover/story/five-facts-megalodon/","point":[-80.2,29.9]},{"id":"smilodon","age":0.02,"title":"刃齿虎","site":"拉布雷亚沥青坑","group":"晚更新世 · 剑齿猫科","note":"强壮的前肢能压制猎物，长犬齿则是它醒目的武器。被沥青困住的草食动物会引来捕食者，追来的猎手也可能陷进去。","source":"https://tarpits.org/research-collections/tar-pits-collections/mammal-collections","point":[-118.3,34.1]}],"history":[{"time":"约 30 万年前","rows":[["早期智人","杰贝尔伊尔胡德",-8.87,31.85,"遗址里的头骨和石器把早期智人的故事推回约三十万年前。当时人群依靠采集和狩猎生活，地图只标考古发现地。","https://humanorigins.si.edu/research/whats-hot-human-origins/our-species-arose-least-300000-years-ago"]]},{"time":"约 2 万年前","rows":[["洞穴里的动物","拉斯科洞穴",1.17,45.05,"人们把马、野牛等动物画在洞壁上。研究者借助遗址里的木炭等材料推断年代，单幅画的绘制时间仍有不确定性。","https://archeologie.culture.gouv.fr/lascaux/en/dating-figures-lascaux"]]},{"time":"约公元前 7000 年","rows":[["新石器时代聚落","恰塔霍裕克",32.83,37.67,"泥砖房屋紧挨着，许多住户从屋顶进出。这里保存了从采集狩猎转向耕种、定居的痕迹。聚落名称采用遗址今名。","https://whc.unesco.org/en/list/1405/"]]},{"year":-1250,"time":"公元前 1250 年","rows":[["商","殷",114.32,36.13,"洹河两岸的晚商都邑留下了宗庙、宫殿遗迹及刻辞甲骨。","https://whc.unesco.org/en/list/1114"],["三星堆聚落","鸭子河畔",104.21,30.99,"这里是古蜀文化的重要聚落，三星堆是遗址的今名。","https://www.sctyzx.gov.cn/tzzx/202404/54304893.html"],["赫梯帝国","哈图沙",34.62,40.02,"王室在安纳托利亚高原筑起重重城墙，狮子门守着都城入口。","https://whc.unesco.org/en/list/377/"],["迈锡尼王国","迈锡尼",22.76,37.73,"卫城扼守伯罗奔尼撒半岛的交通要道，宫殿统筹周边物资。","https://whc.unesco.org/en/list/941/"],["中亚述王国","亚述城",43.26,35.46,"底格里斯河畔的亚述城是王室驻地，也是供奉主神亚述的中心。","https://whc.unesco.org/en/list/1130"],["埃兰王国","杜尔温塔什",48.52,32.01,"国王在苏萨附近营建宗教新城，城内的塔庙层层升高。","https://whc.unesco.org/en/list/113/"],["乌加里特王国","乌加里特",35.78,35.6,"地中海东岸的港口王国通过海路与周边文明交换货物。","https://whc.unesco.org/en/tentativelists/1292"],["古埃及第十九王朝","皮拉美西斯",31.835,30.801,"拉美西斯二世在尼罗河三角洲东部营建新都。","https://pleiades.stoa.org/news/blog/last-week-in-pleiades-27-june-4-july-2022#:~:text=Pi-Ramesses"]]},{"year":-500,"time":"公元前 500 年","rows":[["周","成周",112.61,34.73,"周王室以洛水流域为中心，成周城遗迹叠压在后世都城下。","https://www.ndrc.gov.cn/xwdt/ztzl/dyhgjwhgy/202209/t20220921_1335876.html"],["鲁","曲阜",117.01,35.61,"鲁国都城设在曲阜，城址中保留着周代的宫殿建筑遗迹。","https://whlyj.jining.gov.cn/art/2024/10/14/art_32530_2709843.html"],["晋","新田",111.36,35.62,"春秋后期，晋国以汾水下游河谷中的新田为都城。","https://www.jcgov.gov.cn/mljc/lswh/whys/whdy/202507/t20250723_2172218.shtml"],["齐","临淄",118.32,36.86,"临淄是周代齐国的都城，大城西南角嵌有一座小城。","https://www.sdxc.gov.cn/rdtj/202507/t20250712_16200152.htm"],["阿契美尼德帝国","苏萨",48.26,32.19,"大流士一世在这里营建宫殿，苏萨成为帝国的王都之一。","https://whc.unesco.org/en/list/1455"],["摩揭陀国","王舍城",85.42,25,"群山环抱的王舍城是王都，王国沿恒河中游逐步扩张。","https://www.worldhistory.org/article/1213/kingdom-of-magadha-wars-and-warfare/"],["雅典城邦","雅典",23.73,37.97,"克利斯提尼改革后，成年男性公民得以更广泛地参与城邦事务。","https://www.worldhistory.org/Athenian_Democracy/"],["斯巴达城邦","斯巴达",22.42,37.08,"斯巴达领导伯罗奔尼撒同盟，以军事盟约联结半岛各城邦。","https://www.worldhistory.org/Peloponnesian_League/"],["罗马共和国","罗马",12.49,41.89,"按罗马传统纪年，王政结束不久，执政官开始掌理政务。","https://www.worldhistory.org/Roman_Republic/"],["迦太基","迦太基城",10.326,36.853,"这座腓尼基人建立的港城已发展成地中海贸易强国。","https://whc.unesco.org/en/list/37/"],["库施王国","纳帕塔",31.827,18.537,"王室在尼罗河大弯附近的圣山脚下修建神庙。","https://whc.unesco.org/en/list/1073/"]]},{"year":-215,"time":"公元前 215 年","rows":[["秦","咸阳",108.85,34.4,"秦统一六国后仍以咸阳为都，宫室已从渭河北岸扩展到南岸。","https://www.nopss.gov.cn/n1/2023/0809/c448861-40053347.html"],["罗马共和国","罗马",12.49,41.89,"坎尼战败后，罗马继续在意大利半岛抵抗汉尼拔的大军。","https://www.worldhistory.org/Battle_of_Cannae/"],["帕加马王国","帕加马",27.18,39.13,"阿塔罗斯王朝以小亚细亚西部的山城为政治与文化中心。","https://whc.unesco.org/en/list/1457/"],["塞琉古王国","安条克",36.16,36.2,"安条克三世统治期间，奥龙特斯河畔的安条克是重要王都。","https://www.worldhistory.org/Seleucid_Empire/"],["巴克特里亚王国","巴克特拉",66.9,36.76,"兴都库什山以北的希腊化王国以巴克特拉为统治中心。","https://www.worldhistory.org/Greco-Bactria/"],["孔雀王朝","华氏城",85.18,25.59,"阿育王去世后，继任者仍以恒河畔的华氏城为都。","https://www.worldhistory.org/Mauryan_Empire/"],["迦太基","迦太基城",10.326,36.853,"第二次布匿战争期间，迦太基与罗马争夺地中海霸权。","https://whc.unesco.org/en/list/37/"],["托勒密王国","亚历山大港",29.906,31.203,"这座地中海港城是王国都城，东港一带设有王家港区。","https://egymonuments.gov.eg/en/sunken-monuments/eastern-harbor/"],["库施王国","麦罗埃",33.717,16.933,"王国的政治重心已南移到尼罗河畔的麦罗埃王城。","https://whc.unesco.org/en/list/1336/"]]},{"year":100,"time":"公元 100 年","rows":[["汉","雒阳",112.63,34.72,"刘秀建立的汉朝以雒阳为都，后世称这一时期为东汉。","https://www.ndrc.gov.cn/xwdt/ztzl/dyhgjwhgy/202209/t20220921_1335876.html"],["高句丽","国内城",126.18,41.13,"鸭绿江畔的国内城与近旁的山城共同构成早期都邑。","https://dfz.jl.gov.cn/ybjl/201802/t20180223_5217166.html"],["罗马帝国","罗马",12.49,41.89,"图拉真已继承帝位，元老院仍在罗马城中议事。","https://www.worldhistory.org/trajan/"],["安息帝国","泰西封",44.58,33.09,"安息诸王把底格里斯河东岸的泰西封建成政治与商贸中心。","https://www.worldhistory.org/ctesiphon/"],["纳巴泰王国","佩特拉",35.44,30.33,"岩壁环绕的王都扼守香料商路，六年后并入罗马帝国。","https://whc.unesco.org/en/list/326/"],["亚美尼亚王国","阿尔塔沙特",44.58,39.88,"阿拉斯河畔的王都处在罗马与安息两大势力之间。","https://www.worldhistory.org/timeline/Artashat/"],["阿努拉德普勒王国","阿努拉德普勒",80.39,8.35,"岛上王都也是佛教中心，僧院与佛塔围绕古城分布。","https://whc.unesco.org/en/list/200"],["库施王国","麦罗埃",33.717,16.933,"库施王室在王城附近的墓地建造陡峭的金字塔。","https://whc.unesco.org/en/list/1336/"],["阿克苏姆王国","阿克苏姆",38.719,14.13,"高原上的王国借红海商路与阿拉伯半岛和地中海世界往来。","https://whc.unesco.org/en/list/15/"]]},{"year":400,"time":"公元 400 年","rows":[["晋","建康",118.8,32.05,"晋室南渡后以建康为都，史称东晋，朝廷设在长江南岸。","https://nbxc.nanjing.gov.cn/xcdt/202605/t20260528_5848078.html"],["魏","平城",113.3,40.09,"拓跋珪于398年迁都平城，后世称这一政权为北魏。","https://www.dt.gov.cn/dtszf/sqgllssy/202510/2f0c0525819a4af3ae0ba42eb47ad053.shtml"],["高句丽","国内城",126.18,41.13,"此时王都仍在鸭绿江畔，长寿王后来才迁都平壤。","https://dfz.jl.gov.cn/zsjl/202512/t20251227_9384137.html"],["西罗马帝国","梅迪奥拉努姆（米兰）",9.18,45.46,"西部皇廷仍驻米兰，两年后才迁往更易防守的拉文纳。","https://www.worldhistory.org/Western_Roman_Empire/"],["东罗马帝国","君士坦丁堡",28.98,41.01,"狄奥多西一世去世后，长子阿卡狄乌斯从这里统治帝国东部。","https://www.worldhistory.org/Byzantine_Empire/"],["萨珊帝国","泰西封",44.58,33.09,"萨珊诸王沿用安息旧都，王廷坐镇两河流域的交通枢纽。","https://www.worldhistory.org/ctesiphon/"],["笈多王朝","华氏城",85.18,25.59,"旃陀罗笈多二世在位，王朝势力从恒河流域向西扩展。","https://www.worldhistory.org/Gupta_Empire/"],["阿努拉德普勒王国","阿努拉德普勒",80.39,8.35,"僧院与佛塔遍布王都，斯里兰卡中北部的佛教文化在此兴盛。","https://whc.unesco.org/en/list/200"],["阿克苏姆王国","阿克苏姆",38.719,14.13,"埃扎纳国王在四世纪接受基督教，王国的钱币上出现十字架。","https://www.metmuseum.org/essays/foundations-of-aksumite-civilization-and-its-christian-legacy-1st-7th-century"],["蒂卡尔城邦","蒂卡尔",-89.617,17.217,"这座玛雅城邦的王室与远方的特奥蒂瓦坎有密切联系。","https://www.metmuseum.org/toah/ht/05/caa.html"]]},{"year":750,"time":"公元 750 年","rows":[["唐","长安",108.94,34.26,"长安的宫城与坊市沿街道展开，大明宫是朝廷理政之地。","https://zjj.panjin.gov.cn/2025_02/05_09/content-506994.html"],["吐蕃","逻些",91.13,29.65,"松赞干布迁都后，红山宫殿与大昭寺一带逐渐形成城市。","https://www.cgq.gov.cn/cgqrmzf/lsyg/202608/ebfd1c5ce7be4e05829a0cf8253a49a6.shtml"],["回纥","鄂尔浑河谷",102.66,47.43,"鄂尔浑河谷是回纥汗国的政治中心，这里标出王庭活动区域。","https://whc.unesco.org/en/list/1081/"],["南诏","太和城",100.19,25.64,"南诏在苍山与洱海之间建都，龙尾城守卫都城南面。","https://www.zytzb.gov.cn/zytzb/2026-02/27/article_2026022716361039473.shtml"],["新罗","金城",129.22,35.83,"新罗王京坐落在山间盆地，宫城和佛寺分布在城内外。","https://whc.unesco.org/en/list/976/"],["日本","平城京",135.8,34.69,"奈良时代的朝廷设在平城京，宫殿在北，街坊排列整齐。","https://whc.unesco.org/en/list/870/"],["东罗马帝国","君士坦丁堡",28.98,41.01,"君士坦丁五世统治时期，圣像崇敬在帝国内引发激烈争论。","https://www.worldhistory.org/Byzantine_Empire/"],["阿拔斯哈里发国","库法",44.4,32.03,"阿拔斯王朝取代倭马亚王朝，库法是早期政治中心，巴格达尚未建城。","https://www.iranicaonline.org/articles/kufa/"],["伦巴德王国","帕维亚",9.16,45.18,"伦巴德国王以帕维亚为都，控制意大利北部大片地区。","https://www.worldhistory.org/Lombards/"],["早期遮娄其王朝","瓦塔比（巴达米）",75.68,15.92,"王朝在德干高原的统治已近末期，附近的帕塔达卡尔聚集多座神庙。","https://whc.unesco.org/en/tentativelists/5972/"],["帕拉瓦王朝","建志补罗",79.71,12.84,"南印度的王都汇聚学者与工匠，石砌神庙在城中兴起。","https://whc.unesco.org/en/tentativelists/6528/"],["马库里亚王国","栋古拉",30.743,18.227,"尼罗河畔的王都是中世纪努比亚基督教的重要中心。","https://virtualnubia.uw.edu.pl/old-dongola-monastery"],["蒂卡尔城邦","蒂卡尔",-89.617,17.217,"玛雅王室在城中修建高耸的神庙，广场连接着宫殿与祭祀区。","https://whc.unesco.org/en/list/64/"],["科潘城邦","科潘",-89.142,14.838,"科潘王朝统治着玛雅地区东南部，石碑铭文记录了王室历史。","https://whc.unesco.org/en/list/129/"],["瓦里帝国","瓦里",-74.198,-13.061,"安第斯高地的都城建有石砌建筑、仪式广场和供水设施。","https://gra.regionayacucho.gob.pe/communication/tourist-sites/8ae625ed-b806-4cf6-b2fe-e8f5281c7389"]]},{"year":1000,"time":"公元 1000 年","rows":[["宋","东京开封府",114.35,34.8,"北宋以东京为都，开封府衙位于皇宫和中央官署以南。","https://kf.hnzx.gov.cn/2022/07-06/4282450.html"],["契丹","上京临潢府",119.38,43.97,"这个政权史称辽，当时复用契丹国号，上京是其都城之一。","https://www.blzq.gov.cn/zjzq/lswh/202109/t20210916_1915659.html"],["大理","羊苴咩城",100.16,25.7,"大理沿用南诏后期的都城，城址位于洱海西岸苍山脚下。","https://www.ynxc.gov.cn/html/2024/dongtailunbo_0910/3028374.html"],["高昌回鹘","高昌",89.53,42.85,"高昌回鹘在吐鲁番盆地立国，柏孜克里克是其王家寺院。","https://www.neac.gov.cn/seac/c103391/202210/1159447.shtml"],["高丽","开京",126.55,37.98,"高丽王室在松岳山麓营建宫殿，开京是朝廷所在。","https://whc.unesco.org/en/list/1278/"],["日本","平安京",135.74,35.02,"天皇与贵族朝廷居于平安京，京城沿用方格街坊布局。","https://whc.unesco.org/en/list/688"],["大瞿越","华闾",105.91,20.29,"黎桓沿用丁氏都城华闾，后来李氏才将都城迁往升龙。","https://whc.unesco.org/document/140195#page=134"],["高棉","吴哥",103.92,13.44,"高棉王权重返吴哥地区后，国寺与蓄水设施相继兴建。","https://whc.unesco.org/document/153994#page=2"],["东罗马帝国","君士坦丁堡",28.98,41.01,"巴西尔二世统治时期，帝国在巴尔干与高加索方向扩张。","https://www.worldhistory.org/Byzantine_Empire/"],["科尔多瓦哈里发国","科尔多瓦",-4.78,37.88,"瓜达尔基维尔河畔的都城以大清真寺和繁盛的学术闻名。","https://whc.unesco.org/en/list/00313/"],["阿拔斯哈里发国","巴格达",44.39,33.34,"哈里发仍驻巴格达，布韦希王朝掌握当地军政实权。","https://www.metmuseum.org/toah/ht/07/wam.html"],["喀喇汗王朝","布哈拉",64.42,39.77,"喀喇汗王朝在上一年占领布哈拉，取代萨曼王朝统治河中地区。","https://www.iranicaonline.org/articles/bukhara-ii/"],["伽色尼王朝","伽色尼",68.42,33.55,"马哈茂德以伽色尼为都，王朝势力越过山口进入南亚。","https://www.iranicaonline.org/articles/ghaznavids/"],["朱罗王朝","坦贾武尔",79.13,10.78,"罗阇罗阇一世统治期间，王都坐落在富庶的高韦里河三角洲。","https://whc.unesco.org/en/list/250"],["法蒂玛王朝","开罗",31.262,30.05,"王朝在尼罗河东岸营建新都开罗，将统治中心迁到这里。","https://www.metmuseum.org/toah/ht/06/afe.html"],["古加纳帝国","昆比萨利赫",-7.969,15.766,"这处古城是跨撒哈拉商路上的重镇，遗址中可辨认出市场。","https://www.getty.edu/research/vocabularies/tgn/1099811"],["马库里亚王国","栋古拉",30.743,18.227,"王都东北郊的大型修道院见证了努比亚的基督教传统。","https://virtualnubia.uw.edu.pl/old-dongola-monastery"],["奇琴伊察城邦","奇琴伊察",-88.569,20.683,"这座玛雅政治中心的建筑融合了尤卡坦和墨西哥高原的风格。","https://whc.unesco.org/en/list/483/"]]},{"year":1200,"time":"公元 1200 年","rows":[["宋","临安府",120.17,30.22,"南宋以临安府为行在，朝廷在凤凰山一带营建皇城。","https://www.zjskw.gov.cn/art/2024/8/29/art_1229515903_60324.html"],["金","中都大兴府",116.33,39.86,"海陵王从上京迁都后，中都成为金朝的政治中心。","https://www.bjft.gov.cn/fengtaishibao/resfile/2023-08-18/07/ftb-20230818-007.pdf#page=1"],["夏","兴庆府",106.27,38.47,"党项李氏建立大夏，史称西夏，兴庆府位于贺兰山东麓。","https://nx.jcy.gov.cn/dwky/djjcfc/201805/t20180504_633523.html"],["大理","羊苴咩城",100.16,25.7,"苍山脚下的羊苴咩城仍为大理国都，东面临近洱海。","https://www.ynxc.gov.cn/html/2024/dongtailunbo_0910/3028374.html"],["高丽","开京",126.55,37.98,"开京仍为高丽王都，宫殿和官署依山势布局。","https://whc.unesco.org/en/list/1278/"],["镰仓幕府","镰仓",139.56,35.32,"武家政权以镰仓为中心，天皇及朝廷仍留在京都。","https://www.sydney.au.emb-japan.go.jp/document/english/japan_reports/JR44-4/JReports_vol44-4p5.pdf#page=1"],["大越","升龙",105.84,21.04,"李朝以红河平原的升龙为都，皇城建在更早的城址上。","https://whc.unesco.org/en/list/1328/"],["高棉","吴哥城",103.86,13.44,"阇耶跋摩七世营建吴哥城，巴戎寺位于城市中央。","https://whc.unesco.org/en/list/668/"],["东罗马帝国","君士坦丁堡",28.98,41.01,"帝国仍据有这座海峡之城，四年后第四次十字军攻陷都城。","https://www.worldhistory.org/Byzantine_Empire/"],["罗姆苏丹国","科尼亚",32.49,37.87,"塞尔柱苏丹在此设立王廷，商队沿安纳托利亚高原往来。","https://whc.unesco.org/en/tentativelists/1404/"],["花剌子模国","玉龙杰赤",59.14,42.32,"阿姆河下游的王都连接中亚绿洲与里海以北的商路。","https://whc.unesco.org/en/list/1199/"],["阿拔斯哈里发国","巴格达",44.39,33.34,"巴格达仍是哈里发的驻地，商人和学者沿底格里斯河汇集。","https://www.metmuseum.org/toah/ht/07/wam.html"],["威尼斯共和国","威尼斯",12.34,45.43,"潟湖里的港口共和国依靠船队，把亚得里亚海与东地中海相连。","https://whc.unesco.org/en/list/394/"],["法兰西王国","巴黎",2.35,48.85,"腓力二世在塞纳河畔修筑防线，巴黎逐渐成为王权中心。","https://whc.unesco.org/en/list/600"],["穆瓦希德王朝","马拉喀什",-7.993,31.624,"王朝以马拉喀什为都，势力从北非延伸到安达卢斯。","https://whc.unesco.org/en/list/331/"],["阿尤布王朝","开罗",31.262,30.029,"萨拉丁在开罗兴建城堡，加固这座尼罗河畔的政治中心。","https://www.metmuseum.org/essays/the-art-of-the-ayyubid-period-ca-1171-1260"],["奇穆王国","昌昌",-79.075,-8.108,"奇穆王国在安第斯山脉西侧干旱的海岸河谷营建都城。","https://whc.unesco.org/en/list/366/"]]},{"year":1300,"time":"公元 1300 年","rows":[["元","大都",116.39,39.93,"忽必烈将新都命名为大都，元廷还在北方保留上都。","https://www.beijing.gov.cn/renwen/sy/whkb/201907/t20190715_1866582.html"],["萨迦地方政权","萨迦",88.02,28.9,"元朝通过宣政院管理藏地事务，萨迦地方政权下设万户府。","https://www.qushuixian.gov.cn/qsx/lsyg/202604/964627ddc3904d0bafbbe3582eedc505.shtml"],["高丽","开京",126.55,37.98,"此时高丽王朝仍以开京为都，王宫依松岳山势而建。","https://whc.unesco.org/en/list/1278/"],["镰仓幕府","镰仓",139.56,35.32,"镰仓是武家政权的中心，幕府与京都朝廷同时存在。","https://www.sydney.au.emb-japan.go.jp/document/english/japan_reports/JR44-4/JReports_vol44-4p5.pdf#page=1"],["大越","升龙",105.84,21.04,"陈朝沿用升龙为都，宫城遗址保存着多朝建筑遗迹。","https://whc.unesco.org/en/list/1328/"],["素可泰","素可泰",99.7,17.02,"素可泰王国以此城为中心，城墙内外分布着众多佛寺。","https://whc.unesco.org/en/list/574"],["高棉","吴哥",103.86,13.44,"国王的宫城与寺庙集中在吴哥，周边密布堤坝和水渠。","https://whc.unesco.org/en/list/668/"],["德里苏丹国","德里",77.19,28.52,"卡尔吉王朝统治北印度，苏丹阿拉乌丁在德里扩建清真寺。","https://whc.unesco.org/en/list/233"],["伊儿汗国","大不里士",46.29,38.08,"合赞汗统治期间，大不里士是伊儿汗国的王廷与商贸中心。","https://www.iranicaonline.org/articles/gazan-khan-mahmud/"],["东罗马帝国","君士坦丁堡",28.98,41.01,"自1261年收复都城以来，巴列奥略王朝在此重建统治。","https://www.worldhistory.org/Byzantine_Empire/"],["威尼斯共和国","威尼斯",12.34,45.43,"威尼斯商人借助海外港站，经营横跨东地中海的海上贸易。","https://whc.unesco.org/en/list/394/"],["英格兰王国","威斯敏斯特",-0.12,51.5,"王宫与修道院相邻，国王在此召集议会商议税收等事务。","https://whc.unesco.org/en/list/426"],["法兰西王国","巴黎",2.35,48.85,"塞纳河中的西岱岛汇聚王宫、圣礼拜堂和巴黎圣母院。","https://whc.unesco.org/en/list/600"],["马林王朝","非斯",-4.99,34.055,"非斯取代马拉喀什成为都城，城中兴建宫殿与经学院。","https://whc.unesco.org/en/list/170/"],["马穆鲁克苏丹国","开罗",31.262,30.029,"军人出身的苏丹在开罗执政，资助清真寺和经学院的建设。","https://www.metmuseum.org/toah/ht/07/afe.html"],["基尔瓦苏丹国","基尔瓦基西瓦尼",39.522,-8.958,"海岛港口的商人将非洲内陆的黄金接入印度洋贸易网。","https://whc.unesco.org/en/list/144/"],["奇穆王国","昌昌",-79.075,-8.108,"都城以土坯营建，围墙把大型宫殿建筑群分隔开来。","https://whc.unesco.org/en/list/366/"]]},{"year":1450,"time":"公元 1450 年","rows":[["明","北京",116.39,39.92,"明廷北迁后以北京为京师，紫禁城沿都城中轴线展开。","https://www.counsellor.gov.cn/2009-10/23/c_1210743208.htm"],["朝鲜","汉城",126.98,37.58,"朝鲜王朝定都汉江北岸，汉城又称汉阳，是王廷所在地。","https://chuncheon.museum.go.kr/eng/sub02_0105.do"],["室町幕府","京都",135.76,35.03,"足利氏在京都室町设将军府，幕府由此得名。","https://82nd-and-fifth.metmuseum.org/toah/ht/08/eaj.html"],["琉球","首里",127.72,26.22,"尚巴志统一三山后以首里为王都，王宫建在高地上。","https://whc.unesco.org/en/list/972/"],["暹罗","阿瑜陀耶",100.56,14.36,"王都修建在几条河流交汇的河岛上，水路四通八达。","https://whc.unesco.org/en/list/576/"],["帖木儿王朝","赫拉特",62.2,34.35,"沙哈鲁去世后，王族争夺呼罗珊，赫拉特仍是权力中心。","https://www.iranicaonline.org/articles/herat-iii/"],["毗奢耶那伽罗王国","毗奢耶那伽罗（亨比）",76.47,15.33,"通加巴德拉河南岸的王都建有大批神庙，市场沿街道延伸。","https://whc.unesco.org/en/list/241"],["奥斯曼帝国","埃迪尔内",26.56,41.68,"苏丹的王廷仍在色雷斯，君士坦丁堡尚由东罗马控制。","https://whc.unesco.org/en/list/1366/"],["东罗马帝国","君士坦丁堡",28.98,41.01,"君士坦丁十一世统治着这座海峡之城，帝国疆域已经大幅缩小。","https://www.worldhistory.org/Byzantine_Empire/"],["莫斯科大公国","莫斯科",37.62,55.75,"莫斯科河畔的克里姆林宫是大公驻地，也是宗教中心。","https://whc.unesco.org/en/list/545/"],["威尼斯共和国","威尼斯",12.34,45.43,"共和国的船队往返东西地中海，海上贸易支撑着潟湖之城。","https://whc.unesco.org/en/list/394/"],["刚果王国","姆班扎刚果",14.25,-6.269,"高原上的王都兼具政治和祭祀职能，是王室权力的中心。","https://whc.unesco.org/en/list/1511/"],["阿兹特克三城同盟","特诺奇蒂特兰",-99.132,19.435,"墨西加人以这座湖上城市为中心，与另外两座城邦结成同盟。","https://www.metmuseum.org/exhibitions/arts-of-the-ancient-americas/inside-the-exhibition"],["印加帝国","库斯科",-71.979,-13.517,"帕查库特克统治时期，库斯科发展为帝国的行政和宗教中心。","https://whc.unesco.org/en/list/273/"],["奇穆王国","昌昌",-79.075,-8.108,"奇穆王国在十五世纪达到鼎盛，此后才被印加帝国征服。","https://whc.unesco.org/en/list/366/"]]},{"year":1600,"time":"公元 1600 年","rows":[["明","北京",116.39,39.92,"明代京师的中轴线南北贯通，紫禁城位于皇城之内。","https://whc.unesco.org/en/list/439"],["朝鲜","汉城",126.98,37.57,"朝鲜王朝以汉城为王都，这座城市坐落在汉江北侧。","https://chuncheon.museum.go.kr/eng/sub02_0105.do"],["德川氏","江户",139.75,35.69,"江户是德川家康的领地中心，此时江户幕府尚未成立。","https://www.env.go.jp/garden/kokyogaien/english/former_edo_castle.html"],["琉球","首里",127.72,26.22,"首里是琉球国王的驻地，城内有王宫和祭祀场所。","https://whc.unesco.org/en/list/972/"],["暹罗","阿瑜陀耶",100.56,14.36,"水道把暹罗王都和海湾相连，城中商旅往来频繁。","https://whc.unesco.org/en/list/576/"],["莫卧儿帝国","阿格拉",78.02,27.18,"阿克巴在位，亚穆纳河畔的红砂岩城堡是皇廷重地。","https://whc.unesco.org/en/list/251/"],["萨法维王朝","伊斯法罕",51.68,32.66,"阿拔斯一世不久前迁都于此，沿着广场和林荫大道营建新城。","https://www.metmuseum.org/essays/shah-cabbas-and-the-arts-of-isfahan"],["布哈拉汗国","布哈拉",64.42,39.77,"汗国刚经历王朝更替，布哈拉仍是河中绿洲的重要政治中心。","https://www.iranicaonline.org/articles/bukhara-iii/"],["奥斯曼帝国","君士坦丁堡",28.98,41.01,"苏丹在托普卡帕宫处理政务，帝都横跨黑海与地中海的交通线。","https://whc.unesco.org/en/list/356/"],["英格兰王国","伦敦",-0.13,51.51,"伊丽莎白一世在位，伦敦商人在这一年获特许成立东印度公司。","https://www.royal.uk/elizabeth-i"],["威尼斯共和国","威尼斯",12.34,45.43,"总督府俯瞰潟湖，商船仍在亚得里亚海与东地中海之间往来。","https://whc.unesco.org/en/list/394/"],["萨阿德王朝","马拉喀什",-7.986,31.618,"王室在城内营建巴迪宫，留下大型宫殿和庭院遗址。","https://whc.unesco.org/en/list/331/"],["刚果王国","姆班扎刚果",14.25,-6.269,"王都保留本地城市格局，石砌教堂与传统建筑并存。","https://whc.unesco.org/en/list/1511/"],["新西班牙总督区","墨西哥城",-99.133,19.433,"西班牙殖民当局在特诺奇蒂特兰旧址上建立总督区首府。","https://www.metmuseum.org/toah/ht/08/canm.html"],["秘鲁总督区","利马",-77.03,-12.046,"总督驻节的利马又称诸王之城，坐落在里马克河谷。","https://www.metmuseum.org/toah/ht/08/sanc.html"]]},{"year":1750,"time":"公元 1750 年","rows":[["清","北京",116.39,39.92,"清廷沿用明代紫禁城为皇宫，北京是朝廷常驻的京师。","https://whc.unesco.org/en/list/439"],["朝鲜","汉城",126.98,37.58,"汉城是朝鲜王朝的政治中心，宫殿和官署集中在此。","https://chuncheon.museum.go.kr/eng/sub02_0105.do"],["德川幕府","江户",139.75,35.69,"德川将军在江户城处理政务，天皇与朝廷仍在京都。","https://www.env.go.jp/garden/kokyogaien/english/former_edo_castle.html"],["琉球","首里",127.72,26.22,"琉球受萨摩藩控制后，国王仍在首里保留王府。","https://whc.unesco.org/document/1076#page=113"],["暹罗","阿瑜陀耶",100.56,14.36,"阿瑜陀耶既是王都，也是连接内陆与海外的贸易中心。","https://whc.unesco.org/en/list/576/"],["莫卧儿帝国","沙贾汗纳巴德（德里）",77.24,28.66,"皇帝仍住在德里红堡，各地势力兴起，朝廷已难掌控全境。","https://whc.unesco.org/en/list/231/"],["马拉塔联盟","浦那",73.86,18.52,"佩什瓦在浦那主持军政，德干高原上的这座城市成为权力中心。","https://pune.gov.in/en/tourist-place/shaniwarwada/"],["奥斯曼帝国","君士坦丁堡",28.98,41.01,"宫廷、清真寺和大巴扎分布在金角湾南侧的历史半岛。","https://whc.unesco.org/en/list/356/"],["俄罗斯帝国","圣彼得堡",30.31,59.94,"彼得一世在涅瓦河口营建的新都，已成为帝国通往波罗的海的窗口。","https://whc.unesco.org/en/list/540/"],["普鲁士王国","波茨坦",13.04,52.4,"腓特烈二世在柏林西南建造无忧宫，将这里用作夏季驻地。","https://whc.unesco.org/en/list/532/"],["法兰西王国","凡尔赛",2.12,48.8,"路易十五的宫廷驻在凡尔赛，贵族和大臣围绕王宫活动。","https://en.chateauversailles.fr/discover/history/great-characters/louis-xv"],["阿散蒂王国","库马西",-1.624,6.688,"王室汇集各地的金匠，在都城制作象征王权的黄金器物。","https://www.metmuseum.org/essays/gold-in-asante-courtly-arts"],["达荷美王国","阿波美",1.992,7.188,"历代君主在阿波美相继修建王宫，多座宫殿共用一道土墙。","https://whc.unesco.org/en/list/323/"],["埃塞俄比亚帝国","贡德尔",37.47,12.608,"皇室在贡德尔的城堡群中居住，宫殿与教堂同处城墙以内。","https://whc.unesco.org/en/list/19/"],["秘鲁总督区","利马",-77.03,-12.046,"利马多次遭遇地震，仍是西班牙在南美洲的重要行政中心。","https://whc.unesco.org/en/list/500/"]]},{"year":1850,"time":"公元 1850 年","rows":[["清","北京",116.39,39.92,"清廷以北京为京师，紫禁城内保留了明清两代的宫殿。","https://whc.unesco.org/en/list/439"],["朝鲜","汉城",126.98,37.58,"此时朝鲜王朝仍定都汉城，王都依山面向汉江。","https://chuncheon.museum.go.kr/eng/sub02_0105.do"],["德川幕府","江户",139.75,35.69,"德川将军仍以江户城为政务中心，城外商人街区密布。","https://www.env.go.jp/garden/kokyogaien/english/former_edo_castle.html"],["琉球","首里",127.72,26.22,"首里仍是琉球王府所在地，王国此时受萨摩藩控制。","https://whc.unesco.org/document/1076#page=113"],["大南","顺化",107.58,16.47,"阮朝在香江沿岸营建京城，此时国号为大南，定都顺化。","https://whc.unesco.org/en/list/678"],["暹罗","曼谷",100.49,13.75,"曼谷王朝建立后，暹罗的王都设在湄南河东岸。","https://www.nat.go.th/Portals/0/ebook/PricelessDocumentsOfSiam.pdf#page=337"],["东印度公司辖地","加尔各答",88.35,22.56,"公司在印度的总督驻节加尔各答，此时尚未改由英国王室直接统治。","https://www.nam.ac.uk/explore/armies-east-india-company"],["波斯卡扎尔王朝","德黑兰",51.42,35.68,"卡扎尔王朝以德黑兰为都，古列斯坦宫是国王的宫廷所在。","https://whc.unesco.org/en/list/1422"],["奥斯曼帝国","君士坦丁堡",28.98,41.01,"博斯普鲁斯海峡两岸的帝都仍是连接黑海与地中海的门户。","https://whc.unesco.org/en/list/356/"],["奥地利帝国","维也纳",16.37,48.21,"哈布斯堡皇室以霍夫堡宫为驻地，统治中欧多民族领地。","https://whc.unesco.org/en/list/1033"],["俄罗斯帝国","圣彼得堡",30.31,59.94,"尼古拉一世统治时期，冬宫与政府机关集中在涅瓦河畔。","https://whc.unesco.org/en/list/540/"],["法兰西第二共和国","巴黎",2.35,48.85,"路易·拿破仑以共和国总统身份执政，尚未称帝。","https://www.elysee.fr/en/french-presidency/the-presidents-of-the-republic"],["阿散蒂王国","库马西",-1.624,6.688,"库马西宫廷的金饰融合了不同地区工匠的造型传统。","https://www.metmuseum.org/essays/gold-in-asante-courtly-arts"],["利比里亚共和国","蒙罗维亚",-10.797,6.301,"西非海岸的移民定居区在1847年宣布独立，成立共和国。","https://history.state.gov/countries/liberia"],["巴西帝国","里约热内卢",-43.175,-22.903,"佩德罗二世在位期间，咖啡逐渐成为帝国重要的出口商品。","https://guides.loc.gov/brazil-us-relations/empire-of-brazil"],["美利坚合众国","华盛顿",-77.009,38.89,"国会通过妥协法案，限制首都所在的哥伦比亚特区的奴隶贸易。","https://www.archives.gov/milestone-documents/compromise-of-1850"]]},{"year":1910,"time":"公元 1910 年","rows":[["清","北京",116.39,39.92,"清朝末年，北京仍是京师，紫禁城是皇室居住之处。","https://whc.unesco.org/en/list/439"],["大日本帝国","东京",139.75,35.69,"江户在明治初年改称东京，天皇随后从京都迁居至此。","https://www.env.go.jp/garden/kokyogaien/english/former_edo_castle.html"],["暹罗","曼谷",100.49,13.75,"暹罗仍以曼谷为王都，湄南河穿过都城流入海湾。","https://thailand.go.th/page/capital-city"],["英属印度","加尔各答",88.35,22.56,"加尔各答仍是殖民政府的首府，翌年英国才宣布迁都德里。","https://kolkatacollectorate.wb.gov.in/our-kolkata/"],["波斯卡扎尔王朝","德黑兰",51.42,35.68,"年幼的艾哈迈德沙阿即位不久，摄政与议会参与国家治理。","https://www.iranicaonline.org/articles/ahmad-shah-qajar-1909-1925-the-seventh-and-last-ruler-of-the-qajar-dynasty/"],["奥斯曼帝国","君士坦丁堡",28.98,41.01,"帝国仍以海峡两岸的都会为首都，向西连接巴尔干，向东通往安纳托利亚。","https://whc.unesco.org/en/list/356/"],["奥匈帝国","维也纳",16.37,48.21,"维也纳与布达佩斯各设政府和议会，两地共戴一位君主。","https://ww1.habsburger.net/en/chapters/dual-monarchy-two-states-single-empire"],["德意志帝国","柏林",13.4,52.52,"帝国议会在柏林开会，帝国宰相由皇帝任命。","https://www.bundestag.de/parlament/geschichte/parlamentarismus/kaiserreich/kaiserreich-199616"],["大不列颠及爱尔兰联合王国","威斯敏斯特",-0.12,51.5,"上议院否决预算引发宪政争议，英国在这一年举行了两次大选。","https://www.parliament.uk/about/living-heritage/evolutionofparliament/houseoflords/house-of-lords-reform/overview/constitutionalcrisis/"],["埃塞俄比亚帝国","亚的斯亚贝巴",38.747,9.025,"孟尼利克二世在位期间，帝国与美国建立了正式外交关系。","https://history.state.gov/countries/ethiopia"],["利比里亚共和国","蒙罗维亚",-10.797,6.301,"共和国在十九世纪中叶独立，首都蒙罗维亚面向大西洋。","https://history.state.gov/countries/liberia"],["加拿大自治领","渥太华",-75.7,45.424,"联邦成立时确认渥太华为首都，议会在这里开会。","https://parks.canada.ca/culture/designation/lieu-site/capitale-capital"],["墨西哥合众国","墨西哥城",-99.133,19.433,"迪亚斯长期执政，总统选举引发的政治危机在这一年演变成革命。","https://guides.loc.gov/chronicling-america-mexican-revolution/introduction"]]}]}
+ const rad=Math.PI/180, panel=$('eraPanel'),list=$('eraList'),story=dialog.querySelector('.eraStory')
+ const labelCanvas=$('eraMapLabels'),ctx=labelCanvas.getContext('2d')
+ const eventViews=[[165,-30],[15,-66],[-6,0],[0,-8],[86,22],[-19,24],[-18,-19],[50,-37],[66,-10],[80,23],[121,-54],[36,19],[132,36]]
+ const geoMarks=$('eraMarks').innerHTML
+ const pointers=new Map()
+ let mode='geo',index=0,selected=0,eventIndex=-1,speed=1,hold=0,exploring=false
+ let custom=null,mag=1,view=null,drawer='',hits=[],drag=null,gap=0,changed=false
+ const chosen=()=>archives[index].rows[selected]
+ const collection=()=>mode==='past'?archives:life
+ const wrap=a=>((a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI
+ const range=(x,a,b)=>Math.max(a,Math.min(b,x))
+ const set=(id,text)=>{const node=$(id);if(node.textContent!==text)node.textContent=text}
+ const ageLabel=ma=>ma<1&&ma>0?'距今约 '+Math.round(ma*100)+' 万年':label(ma)
+ function syncStory(){
+   const basic=mode==='geo',bio=mode==='life'
+   const ma=basic?535*(1-clamp(elapsed/duration)):bio?life[index].age:0
+   const n=Math.round(ma)
+   let [,title,note]=stages.find(s=>ma>=s[0])
+   let time=label(n),period=periods.find(s=>ma>=s[0])[1],sub='',url='',credit=''
+   if(basic&&eventIndex>=0){
+     const ev=events[eventIndex]
+     title=ev.title;note=ev.note;url=ev.source;credit=ev.credit
+     sub='地质瞬间　'+(eventIndex+1)+' / '+events.length
+   }
+   if(bio){
+     const a=life[index]
+     title=a.title;note=a.note;url=a.source;credit='化石资料'
+     time=ageLabel(ma);sub=a.group
+     period='生命演化'
+   }else if(!basic){
+     const [name,site,x,y,info,source]=chosen()
+     title=name;note=info;url=source;credit='史料'
+     time=archives[index].time
+     sub=(archives[index].year?'都城或活动中心 · ':'考古遗址 · ')+site
+     period=archives[index].year?'历史政权':'早期人类'
+   }
+   const pos=basic?535-n:index
+   set('eraTime',time);set('eraTitle',title);set('eraNote',note);set('eraPeriod',period);set('eraSub',sub)
+   $('eraSub').hidden=!sub
+   $('eraTitle').classList.toggle('compactTitle',title.length>=8)
+   const source=$('eraSource')
+   source.hidden=!url
+   if(url&&source.getAttribute('href')!==url){source.href=url;source.textContent=credit+' ↗'}
+   slider.setAttribute('aria-valuetext',time+' '+title)
+   slider.value=pos;slider.style.setProperty('--part',(basic?535-ma:index)*100/Number(slider.max)+'%')
+   story.style.opacity=basic&&running&&!exploring?ease(clamp(ma/18)):1
+   if(draw)set('eraStatus',basic?'古海岸线复原 · 81 期数据插值':bio?'化石发现地 · 古位置估算':archives[index].year?'代表性政权 · 今海岸线作底图':'考古地点 · 今海岸线作底图')
+   const stepped=!basic||eventIndex>=0
+   const peers=$('eraPeers')
+   peers.hidden=mode!=='past'||archives[index].rows.length<2
+   if(!peers.hidden){
+     if(peers.dataset.year!==time){
+       peers.dataset.year=time
+       peers.replaceChildren(new Option('同一年代 · '+archives[index].rows.length+' 处',''))
+       archives[index].rows.forEach(([name,site],i)=>peers.add(new Option(name+' · '+site,i)))
+     }
+     peers.value=''
+   }
+   $('eraStep').hidden=!stepped
+   if(stepped){
+     let step=basic?eventIndex:index,total=basic?events.length:collection().length
+     set('eraPosition',(step+1)+' / '+total)
+     $('eraBack').disabled=!step;$('eraNext').disabled=step===total-1
+   }
+   $('eraClear').hidden=!stepped
+   $('eraEvents').classList.toggle('on',basic&&eventIndex>=0)
+   $('eraSkip').querySelector('span').textContent=stepped?'进入现代地球':manual?'返回地图':'跳过片头'
+   $('eraHint').hidden=stepped
+   set('eraSpeed',speed+'× 速度')
+   return ma
+ }
+ function applyMode(next){
+   mode=next;dialog.dataset.mode=mode
+   const geo=mode==='geo',bio=mode==='life'
+   const max=geo?535:collection().length-1
+   slider.max=max;slider.setAttribute('aria-label',geo?'大陆漂移时间轴':bio?'史前生物时间轴':'人类历史时间轴')
+   const marks=$('eraMarks')
+   if(geo)marks.innerHTML=geoMarks
+   else{
+     marks.replaceChildren()
+     const indices=bio?[0,4,8,13,max]:[0,3,8,12,max]
+     indices.forEach((j,i)=>{
+       if(j>max||i>0&&j<=indices[i-1])return
+       const b=document.createElement('button')
+       b.dataset.step=j
+       b.textContent=bio?['寒武纪','泥盆纪','三叠纪','暴龙','冰期'][i]:archives[j].time.replaceAll(' ','').replace('公元前','前').replace('公元','').replace('约','')
+       marks.append(b)
+     })
+   }
+   for(const b of marks.children){
+     const at=geo?535-Number(b.dataset.age):Number(b.dataset.step)
+     b.style.left=at*100/max+'%'
+     b.onclick=()=>{closeDrawer();geo?seek(535-at):browse(mode,at)}
+   }
+   $('eraEvents').classList.toggle('on',geo&&eventIndex>=0)
+   $('eraPlaces').classList.toggle('on',bio)
+   $('eraHistory').classList.toggle('on',mode==='past')
+ }
+ function resetStory(){
+   pointers.clear();drag=null;mag=speed=1;custom=null;exploring=false;index=selected=hold=elapsed=0
+   labelCanvas.width=1;hits=[];view=null;eventIndex=-1;closeDrawer();applyMode('geo')
+ }
+ function focusPoint(){
+   if(mode==='past')return chosen().slice(2,4)
+   if(mode==='life')return life[index].point
+   return eventIndex>=0?eventViews[eventIndex]:null
+ }
+ function focusOn(point){custom=point?point.map(x=>x*rad):null}
+ function jumpEvent(i){
+   closeDrawer();play(false);exploring=true;eventIndex=i;hold=0;mag=1
+   elapsed=duration*(535-events[i].age)/535
+   applyMode('geo');focusOn(eventViews[i]);update()
+ }
+ function browse(kind,i,playing=false,row=null){
+   closeDrawer()
+   if(!playing)play(false)
+   const prior=kind==='past'&&mode==='past'&&archives[index].year&&archives[i].year&&row===null&&view?view.angle:null
+   if(kind!==mode)applyMode(kind)
+   index=i;eventIndex=-1;selected=row??0;exploring=true;hold=0
+   if(prior){
+     const [a,b]=prior,similar=([,,x,y])=>Math.cos(x*rad-a)*Math.cos(y*rad)*Math.cos(b)+Math.sin(y*rad)*Math.sin(b)
+     const scores=archives[i].rows.map(similar)
+     selected=scores.indexOf(Math.max(...scores))
+   }
+   focusOn(focusPoint());mag=1
+   update()
+ }
+ function focusRow(i){
+   play(false);selected=i;hold=0;focusOn(focusPoint());closeDrawer();update()
+ }
+ const entries=['#intro','#dino','#life','#cambrian','#history','#tang','#himalaya']
+ const isEntry=key=>entries.includes(key)
+ function directEntry(key){
+   if(key==='#dino'||key==='#life'||key==='#cambrian')browse('life',key==='#dino'?life.findIndex(a=>a.id==='allo'):key==='#cambrian'?1:0)
+   if(key==='#history'||key==='#tang')browse('past',key==='#history'?0:Math.max(0,archives.findIndex(a=>a.year===750)),false,0)
+   if(key==='#himalaya')jumpEvent(events.findIndex(a=>a.age===45))
+ }
+ function closeDrawer(){
+   panel.hidden=true;drawer='';dialog.classList.remove('panelOpen')
+   for(const k of ['eraPlaces','eraEvents','eraHistory'])$(k).setAttribute('aria-expanded','false')
+ }
+ function openDrawer(kind){
+   play(false);update();drawer=kind;panel.hidden=false;dialog.classList.add('panelOpen')
+   const bio=kind==='life',geo=kind==='geo'
+   $(geo?'eraEvents':bio?'eraPlaces':'eraHistory').setAttribute('aria-expanded','true')
+   set('eraPanelTitle',geo?'地质瞬间':bio?'生命演化':'人类历史')
+   set('eraPanelHint',geo?'点一个年代，看大陆怎样拼合、裂开，或碰撞成山。':bio?'从海中猎手到陆地巨兽。每一站选取一处代表性化石产地，点位仅示意其古位置。':'先看考古遗址，再按年代看当时的政权。点名称可切换都城或活动中心。底图采用现代海岸线，点位不代表疆界。')
+   $('eraFilters').hidden=geo;$('eraSearch').value=''
+   $('eraSearch').placeholder=bio?'搜生物、时期或化石产地':'搜朝代、政权、地点或年份'
+   populate()
+   $('eraPanelClose').focus({preventScroll:true})
+ }
+ function populate(){
+   list.replaceChildren()
+   const q=$('eraSearch').value.trim().toLowerCase()
+   const row=(id,text,tag,extra,action,on)=>{
+     const b=document.createElement('button')
+     b.classList.toggle('active',!!on)
+     b.dataset[drawer==='geo'?'event':drawer==='life'?'place':'year']=id
+     for(const [el,val] of [['small',tag],['span',text],['em',extra]]){
+       if(val){const t=document.createElement(el);t.textContent=val;b.append(t)}
+     }
+     b.onclick=action;list.append(b)
+   }
+   if(drawer==='geo')events.forEach((a,i)=>row(a.age,a.title,label(a.age).replace('距今 ','').replace('年','年前'),'',()=>jumpEvent(i),eventIndex===i))
+   if(drawer==='life')life.forEach((a,i)=>{
+     if(!(a.title+a.group+a.site+(a.id==='trex'?'暴龙霸王龙trex':'' )).toLowerCase().includes(q))return
+     row(a.id,a.title,a.group.split(' · ')[0],ageLabel(a.age).replace('距今',''),()=>browse('life',i),mode==='life'&&index===i)
+   })
+   if(drawer==='past')archives.forEach((a,i)=>{
+     const yearHit=a.time.replaceAll(' ','').includes(q)
+     if(q&&!yearHit){
+       a.rows.forEach(([name,place],j)=>{
+         if((name+place+a.rows[j][4]).includes(q))row(a.year||i,name,a.time,place,()=>browse('past',i,false,j),mode==='past'&&index===i&&selected===j)
+       })
+     }else{
+       const sample=a.rows.slice(0,3).map(b=>b[0]).join('、')
+       row(a.year||i,sample+(a.rows.length>3?' 等':''),a.time,a.rows.length>1?a.rows.length+' 处':'',()=>browse('past',i,false,0),mode==='past'&&index===i)
+     }
+   })
+   if(!list.children.length){const p=document.createElement('p');p.textContent='还没有收录相关条目，请换个名称。';list.append(p)}
+   list.scrollTop=0
+ }
+ function step(dir){
+   if(mode==='geo')jumpEvent(range(eventIndex+dir,0,events.length-1))
+   else browse(mode,range(index+dir,0,collection().length-1))
+ }
+ $('eraBack').onclick=()=>step(-1);$('eraNext').onclick=()=>step(1)
+ $('eraPlaces').onclick=()=>openDrawer('life');$('eraEvents').onclick=()=>openDrawer('geo')
+ $('eraHistory').onclick=()=>openDrawer('past')
+ $('eraSearch').oninput=populate
+ $('eraNames').onclick=()=>{$('eraSearch').value='';populate();$('eraSearch').focus()}
+ $('eraPanelClose').onclick=closeDrawer
+ $('eraPeers').onchange=e=>{if(e.target.value!=='')focusRow(Number(e.target.value))}
+ $('eraPeers').onpointerdown=()=>play(false)
+ $('eraDino').onclick=()=>directEntry('#dino');$('eraCambrian').onclick=()=>directEntry('#cambrian')
+ $('eraTang').onclick=()=>directEntry('#tang')
+ $('eraClear').onclick=()=>{resetStory();play(true);update()}
+ $('eraSpeed').onclick=()=>{speed=speed===1?.5:speed===.5?.25:speed===.25?2:1;update()}
+
+// CSS-pixel projection, the exact forward transform of era.frag's camera.
+ function camera(W,H,ma){
+   const portrait=W/H<=1.1
+   const settle=exploring||!running?0:ease(clamp((22-ma)/22))
+   const angle=custom||orient(ma)
+   const diam=Math.min(W*(W<=640?.91:.87),Math.max(.62*H,H-(H<540?133:194)))
+   const top=portrait?Math.max(66,.093*H):0
+   const bottom=portrait?Math.min(.56*H,story.getBoundingClientRect().top-10):0
+   const r0=portrait?Math.min(.415*W,(bottom-top)*.5):Math.min(W*.255,H*(H<510?.28:.344))
+   const zoom=1-.065*ease(clamp((ma-500)/35))
+   const cx=mix(W*(portrait?.5:.652),W/2,settle)
+   const cy=mix(portrait?(top+bottom)*.5:H*.449,H/2,settle)
+   const r=mag*mix(Math.max(58,r0)*zoom,diam/2,settle)
+   const f=mag*.5*H/Math.tan(16*rad),c=Math.hypot(1,f/r)
+   view={W,H,cx,cy,r,f,c,angle,portrait,top,bottom}
+   dialog.dataset.lon=(angle[0]/rad).toFixed(3);dialog.dataset.lat=(angle[1]/rad).toFixed(3)
+   dialog.dataset.zoom=mag.toFixed(3)
+   dialog.classList.toggle('zoomed',mag>1.08)
+   set('eraScale',+(mag.toFixed(1))+'×')
+   $('eraPlus').disabled=mag>=6;$('eraMinus').disabled=mag<=.7
+   return view
+ }
+ function project(lon,lat){
+   const {angle:[a,b],f,c,cx,cy}=view
+   const delta=lon*rad-a,t=lat*rad
+   const x=Math.sin(delta)*Math.cos(t),y=Math.sin(t),z=Math.cos(delta)*Math.cos(t)
+   const depth=y*Math.sin(b)+z*Math.cos(b)
+   if(depth<1/c)return null
+   const scale=f/(c-depth)
+   return [cx+scale*x,cy-scale*(y*Math.cos(b)-z*Math.sin(b))]
+ }
+ function drawSites(W,H,s){
+   hits=[]
+   const w=Math.round(W*s),h=Math.round(H*s)
+   if(labelCanvas.width!==w||labelCanvas.height!==h){labelCanvas.width=w;labelCanvas.height=h}
+   ctx.setTransform(s,0,0,s,0,0);ctx.clearRect(0,0,W,H)
+   const geo=mode==='geo',bio=mode==='life'
+   if(geo&&eventIndex===-1)return
+   const {portrait,cx,cy,bottom}=view
+   const left=portrait?4:W*.388,right=W-(portrait?44:68),top=portrait?55:56,last=portrait?bottom+5:H*.828
+   const sites=geo?[[events[eventIndex].title,'',...focusPoint()]]:bio?[[life[index].site,'',...focusPoint()]]:archives[index].rows
+   const pts=sites.map(([name,site,x,y],i)=>{
+     const uv=project(x,y)
+     if(!uv||uv[0]<left||uv[0]>W-6||uv[1]<top||uv[1]>last)return null
+     return {name,site,i,x:uv[0],y:uv[1],active:geo||bio||i===selected}
+   }).filter(Boolean).sort((a,b)=>b.active-a.active||Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy))
+   const occupied=[]
+   const font=(size,weight=500)=>weight+' '+size+'px "Microsoft YaHei UI","PingFang SC",sans-serif'
+   function dot(x,y,r,fill,stroke,w=1){
+     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)
+     if(fill){ctx.fillStyle=fill;ctx.fill()}
+     if(stroke){ctx.lineWidth=w;ctx.strokeStyle=stroke;ctx.stroke()}
+   }
+   for(const {name,site,i,x,y,active} of pts){
+     const accent=active?'#ffdb91':'#acfff0'
+     if(active)dot(x,y,10,'#442d0f69','#ffdf95e0',1.6)
+     dot(x,y,active?4.7:3.7,accent,'#0e1426',1.6)
+     const fs=portrait?12:14
+     ctx.font=font(fs,600)
+     const width=Math.ceil(ctx.measureText(name).width),sub=active&&site&&site!==name?site:''
+     ctx.font=font(fs-2)
+     const boxW=Math.max(width,ctx.measureText(sub).width)+18,boxH=sub?fs*2+13:fs+11
+     const tries=[[x-boxW/2,y-boxH-16],[x-boxW/2,y+16],[x+16,y-boxH/2],[x-16-boxW,y-boxH/2],[x-boxW/2,y-boxH-48],[x-boxW/2,y+48]]
+     const covered=([xx,yy])=>pts.filter(p=>p.i!==i&&p.x>xx-5&&p.x<xx+boxW+5&&p.y>yy-5&&p.y<yy+boxH+5).length
+     if(active&&pts.length>1)tries.sort((a,b)=>covered(a)-covered(b))
+     if(mode==='past')hits.push({x:x-8,y:y-8,w:16,h:16,i})
+     for(let [xx,yy] of tries){
+       xx=range(xx,left,right-boxW)
+       if(yy<top||yy+boxH>last||occupied.some(([l,t,r,b])=>xx<r+4&&xx+boxW>l-4&&yy<b+3&&yy+boxH>t-3))continue
+       if(!active&&covered([xx,yy]))continue
+       occupied.push([xx,yy,xx+boxW,yy+boxH])
+       ctx.strokeStyle=accent;ctx.lineWidth=1.1;ctx.beginPath()
+       ctx.moveTo(x,y);ctx.lineTo(range(x,xx+3,xx+boxW-3),range(y,yy+3,yy+boxH-3));ctx.stroke()
+       ctx.fillStyle=active?'#152128f5':'#061727de';ctx.beginPath();ctx.roundRect(xx,yy,boxW,boxH,7);ctx.fill()
+       ctx.strokeStyle=active?'#f8ce7a':'#aceede63';ctx.stroke()
+       ctx.fillStyle=active?accent:'#f0fdff';ctx.textBaseline='middle';ctx.textAlign='center'
+       ctx.font=font(fs,600);ctx.fillText(name,xx+boxW*.5,yy+fs/2+5)
+       if(sub){ctx.font=font(fs-2);ctx.fillStyle='#c7dae5';ctx.fillText(sub,xx+boxW*.5,yy+boxH-11)}
+       if(mode==='past')hits.push({x:xx,y:yy,w:boxW,h:boxH,i})
+       if(bio&&yy-63>top)paintAnimal(ctx,life[index].id,xx+boxW/2,yy-37,portrait?.72:1)
+       break
+     }
+   }
+ }
+ function pick(x,y){return hits.find(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h)}
+ function pauseForView(){
+   if(!view)return
+   if(!custom)custom=view.angle.slice()
+   exploring=true;play(false);closeDrawer()
+ }
+ function rotate(dx,dy){
+   if(!view)return
+   const scale=(view.c-1)/view.f
+   custom=[wrap(custom[0]-dx*scale/Math.max(.42,Math.cos(custom[1]))),range(custom[1]+dy*scale,-Math.PI/2,Math.PI/2)]
+   update()
+ }
+ function changeZoom(ratio,x,y){
+   if(!view||closing)return
+   pauseForView()
+   const next=range(mag*ratio,.7,6),fraction=1-mag/next
+   mag=next
+   if(x!=null&&Math.hypot(x-view.cx,y-view.cy)<view.r)rotate((view.cx-x)*fraction,(view.cy-y)*fraction)
+   else update()
+ }
+ $('eraPlus').onclick=()=>changeZoom(1.35)
+ $('eraMinus').onclick=()=>changeZoom(1/1.35)
+ $('eraHome').onclick=()=>{pauseForView();focusOn(focusPoint());mag=1;update()}
+ canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-range(e.deltaY*(e.deltaMode?16:1),-540,540)*.0019),e.clientX,e.clientY)},{passive:false})
+ canvas.ondblclick=e=>changeZoom(1.65,e.clientX,e.clientY)
+ function distance(){
+   const [a,b]=pointers.values()
+   return Math.hypot(a.x-b.x,a.y-b.y)
+ }
+ canvas.onpointerdown=e=>{
+   if(!view||closing||e.button!==0)return
+   if(!panel.hidden){closeDrawer();return}
+   pauseForView();canvas.setPointerCapture(e.pointerId)
+   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+   if(pointers.size===1){drag={x:e.clientX,y:e.clientY};changed=false}
+   else{gap=distance();changed=true}
+   canvas.classList.add('dragging')
+ }
+ canvas.onpointermove=e=>{
+   let p=pointers.get(e.pointerId)
+   if(!p){canvas.style.cursor=pick(e.clientX,e.clientY)?'pointer':'';return}
+   const dx=e.clientX-p.x,dy=e.clientY-p.y
+   p.x=e.clientX;p.y=e.clientY
+   if(pointers.size>=2){
+     const d=distance()
+     if(gap>0&&d>0)changeZoom(d/gap)
+     gap=d;return
+   }
+   if(!drag)return
+   if(Math.hypot(p.x-drag.x,p.y-drag.y)>3)changed=true
+   if(changed)rotate(dx,dy)
+ }
+ function releasePointer(e){
+   if(!pointers.delete(e.pointerId))return
+   if(!pointers.size){
+     canvas.classList.remove('dragging')
+     const hit=!changed&&e.type==='pointerup'&&pick(e.clientX,e.clientY)
+     if(hit)focusRow(hit.i)
+     else update()
+     drag=null
+   }
+ }
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=releasePointer
+ function cameraKeys(e){
+   const k=e.key
+   if(!panel.hidden)return
+   const vec=({ArrowLeft:[44,0],ArrowRight:[-44,0],ArrowUp:[0,44],ArrowDown:[0,-44]})[k]
+   if(vec&&view){e.preventDefault();pauseForView();rotate(...vec)}
+   if(k==='+'||k==='=')changeZoom(1.24)
+   if(k==='-')changeZoom(1/1.24)
+ }
+
+// Original small silhouette symbols. They illustrate the body plan, not fossil measurements.
+ function paintAnimal(g,id,x,y,s){
+   g.save()
+   g.translate(x,y);g.scale(s,s)
+   const ink='#ffe0a2',dark='#071d2a'
+   g.shadowColor='#031123';g.shadowBlur=6;g.lineCap='round';g.lineJoin='round'
+   const shape=d=>{const p=new Path2D(d);g.lineWidth=2;g.strokeStyle=dark;g.stroke(p);g.fillStyle=ink;g.fill(p)}
+   const line=(d,w=1,col=dark)=>{g.strokeStyle=col;g.lineWidth=w;g.stroke(new Path2D(d))}
+   const dot=(a,b,r=1.4)=>{g.fillStyle=dark;g.beginPath();g.arc(a,b,r,0,7);g.fill()}
+   if(['trex','allo','coelo','raptor'].includes(id)){
+     shape('M-59 -7Q-30 0 -16 -8Q-6 -15 12 -11Q20 -10 27 -19L36 -21L49 -19L55 -12L53 -8L41 -9L36 -7L51 -5L49 -2L31 -3Q25 -2 21 4L27 8L34 6L30 11L17 8L10 10L17 19L11 26L20 29L6 29L10 21L-1 14L-7 14L-18 22L-27 23L-23 27L-35 25L-34 20L-21 17L-17 5Q-37 4 -59 -7Z')
+     dot(37,-15);line('M2 -4Q-9 -6 -9 6L-2 13M23 -8L16 2')
+     if(id==='raptor'||id==='coelo')line('M-57 -7L-65 -12M-55 -6L-65 -6M-52 -5L-62 -1',2,ink)
+   }else if(id==='stego'||id==='dimetrodon'){
+     if(id==='stego'){
+       for(let i=0;i<8;i++){
+         g.save();g.translate(-36+9*i,4-13*Math.sin(Math.PI*i/8));g.rotate((i-4)/7)
+         shape('M-5 1L-5 -7L1 -14L6 -6L5 2Z');g.restore()
+       }
+       line('M-47 4L-53 -7M-47 4L-60 1M-42 5L-45 -5',2.4,ink)
+     }else{shape('M-31 1Q-2 -48 23 -1Z');for(let i=-22;i<19;i+=5)line('M'+i+' 0L'+(i*1.12)+' '+(-19+i*i/37))}
+     shape('M-59 0L-36 3Q-7 -16 18 -5L34 4L46 4L54 10L48 14L37 11L26 10L25 21L30 24H17L15 12L-9 13L-17 20L-12 24H-26L-23 10Q-37 10 -59 0Z')
+     dot(45,8)
+   }else if(id==='smilodon'||id==='gorgon'){
+     shape('M-39 0L-50 -9L-52 -5L-40 7L-40 24L-29 24L-33 19L-23 8L-19 21L-10 23L-14 18L-15 8L12 10L14 24L25 24L21 18L22 8L31 21L40 22L36 17L31 1L39 2L43 13L45 0L51 -5L48 -12L38 -16L34 -22L30 -17Q12 -18 5 -12Q-37 -16 -39 0Z')
+     dot(41,-10);line('M26 -11L28 -4L36 0')
+   }else if(id==='meg'||id==='dunk'||id==='whale'){
+     shape('M-36 -3Q-26 -10 -6 -11L-11 -23Q-1 -22 8 -12Q34 -10 53 1L35 3L48 6Q32 14 9 11L-8 23L-3 11Q-18 11 -37 3L-51 14L-45 1L-54 -19Z')
+     dot(34,-2)
+     if(id==='dunk')line('M16 -10L20 9M22 -8L27 -1L22 9M31 0L39 3')
+     if(id==='meg')for(let i=10;i<22;i+=3)line('M'+i+' -3q3 5 0 9')
+   }else if(id==='boa'){
+     line('M-45 19C-62 -2 -14 -6 2 9S49 16 37 4S-17 8 -11 -10S19 -19 30 -14',12,dark)
+     line('M-45 19C-62 -2 -14 -6 2 9S49 16 37 4S-17 8 -11 -10S19 -19 30 -14',8,ink)
+     shape('M25 -19L36 -20L45 -14L40 -9L26 -10Z');dot(37,-15)
+   }else if(id==='micro'){
+     shape('M-17 -3L-40 -22L-10 -16L6 -6L18 -16L42 -18L17 -8L6 2L30 8L38 19L5 11L-22 25L-16 10L-48 17L-13 1Z')
+   }else{
+     if(id==='anomaly'||id==='cheng'){
+       shape('M-38 -3L-52 -13L-49 0L-54 12L-36 5Q8 18 35 3L35 -7Q9 -18 -38 -3Z')
+       line('M27 -7L35 -16M32 -2C62 -3 48 20 35 22M26 3Q43 9 31 20',4,ink)
+       dot(28,-6)
+     }else if(id==='eurypterus'){
+       shape('M-60 2L-31 -3L10 -10L27 -11L35 -6L35 6L26 11L-30 4Z')
+       line('M24 -7L14 -20L-4 -21M22 8L14 19L-4 21M31 -3L48 -12M31 3L48 12',4,ink)
+     }else{
+       shape('M-46 0C-42 -19 37 -22 45 -8L46 7C32 24 -40 17 -46 0Z')
+       if(id==='arthro')for(let i=-30;i<36;i+=5)line('M'+i+' -9l-6 -10M'+i+' 10l-6 10',2,ink)
+       dot(35,-6);dot(35,6)
+     }
+     for(let i=-31;i<24;i+=6){const a=Math.min(12,4+(i+31)*.22);line('M'+i+' '+(-a)+'q-5 '+a+' 0 '+(a*2),1.3)}
+   }
+   g.restore()
+ }
+
  function initGl(bytes){
    const gl=gpu=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false})
    if(!gl)throw Error('无法使用 WebGL 2')
@@ -1279,36 +1896,24 @@ body:is(.sailing,.learning) #lower{bottom:19px}
      const W=dialog.clientWidth,H=dialog.clientHeight,s=Math.min(devicePixelRatio,1.55,Math.sqrt(1720000/(W*H)))
      const w=Math.round(s*W),h=Math.round(s*H)
      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
-     const portrait=W/H<=1.1,settle=ease(clamp((22-ma)/22)),angle=orient(ma)
-     const diam=Math.min(W*(W<=640?.91:.87),Math.max(.62*H,H-(H<540?133:194)))
-     const r=portrait?Math.min(.414*W,H*.239,(H-268)/2.35):Math.min(W*.268,H*(H<510?.305:.36))
-     const zoom=1-.065*ease(clamp((ma-500)/35))
-     gl.uniform1f(U.radius,s*mix(Math.max(65,r)*zoom,diam/2,settle))
-     gl.uniform1f(U.focal,.5*h/Math.tan(16*Math.PI/180))
+     const {cx,cy,r,f,angle}=camera(W,H,ma)
+     gl.uniform1f(U.radius,s*r)
+     gl.uniform1f(U.focal,s*f)
      gl.uniform2f(U.screen,w,h)
-     gl.uniform2f(U.center,mix(w*(portrait?.5:.645),w/2,settle),mix(h*(portrait?.641:.551),h/2,settle))
+     gl.uniform2f(U.center,cx*s,(H-cy)*s)
      gl.uniform2f(U.rotation,...angle)
      let k=1
      while(k<ages.length-1&&ma>ages[k])k++
      gl.uniform3f(U.pair,k-1,k,clamp((ma-ages[k-1])/(ages[k]-ages[k-1])))
      gl.drawArrays(gl.TRIANGLES,0,3)
+     drawSites(W,H,s)
    }
    render.free=()=>{textures.forEach(t=>gl.deleteTexture(t));gl.deleteProgram(prog);canvas.width=canvas.height=1}
    return render
  }
  function update(){
    if(!dialog.open||closing)return
-   const ma=535*(1-clamp(elapsed/duration)),n=Math.round(ma),[age,title,note]=stages.find(s=>ma>=s[0])
-   const time=label(n)
-   if($('eraTime').textContent!==time){
-     $('eraTime').textContent=time
-     slider.setAttribute('aria-valuetext',time)
-   }
-   slider.value=535-n;slider.style.setProperty('--part',(535-ma)*100/535+'%')
-   if($('eraTitle').textContent!==title){$('eraTitle').textContent=title;$('eraNote').textContent=note}
-   $('eraPeriod').textContent=periods.find(s=>ma>=s[0])[1]
-   const fade=running?ease(clamp(ma/18)):1
-   dialog.querySelector('.eraStory').style.opacity=fade
+   const ma=syncStory()
    draw?.(ma)
  }
  function tick(now){
@@ -1316,21 +1921,35 @@ body:is(.sailing,.learning) #lower{bottom:19px}
    raf=requestAnimationFrame(tick)
    if(document.hidden){prev=0;return}
    if(now-stamp<30)return
-   if(prev)elapsed+=Math.min(130,now-prev)
+   const delta=prev?Math.min(150,now-prev)*speed:0
    prev=stamp=now
+   if(mode!=='geo'){
+     hold+=delta
+     if(hold>=6200){
+       if(index>=collection().length-1)play(false)
+       else browse(mode,index+1,true)
+     }
+     return
+   }
+   elapsed+=delta
    update()
-   if(elapsed>duration+350)exit(true)
+   if(elapsed>duration+350){
+     if(exploring){play(false);update()}
+     else exit(true)
+   }
  }
  function play(on){
    cancelAnimationFrame(raf);prev=stamp=0;running=on
+   dialog.classList.toggle('playing',running)
    button.setAttribute('aria-label',button.title=on?'暂停':'继续播放')
    $('eraGlyph').setAttribute('d',on?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 2L18 10L5 18Z')
    if(on&&draw)raf=requestAnimationFrame(tick)
  }
- function seek(age){play(false);elapsed=(535-age)/535*duration;update()}
+ function seek(age){play(false);exploring=true;eventIndex=-1;elapsed=(535-age)/535*duration;update()}
  function exit(fade=false){
    if(!dialog.open||closing)return
    closing=true;token++;play(false)
+   closeDrawer();pointers.clear()
    const done=()=>{
      dialog.close();dialog.classList.remove('leaving');draw?.free();draw=null;gpu=null;closing=false
      if(manual)$('info')?.focus({preventScroll:true})
@@ -1356,9 +1975,11 @@ body:is(.sailing,.learning) #lower{bottom:19px}
    manual=replay;elapsed=0;clearTimeout(finishTimer)
    if($('manual').open)$('manual').close()
    dialog.showModal()
+   resetStory()
    $('eraStatus').textContent='正在载入古海岸线'
    $('eraSkip').querySelector('span').textContent=replay?'返回地图':'跳过片头'
    play(true);update()
+   directEntry(location.hash)
    try{
      const bytes=await load()
      if(id!==token)return
@@ -1372,15 +1993,22 @@ body:is(.sailing,.learning) #lower{bottom:19px}
      setTimeout(()=>{if(id===token)exit()},1300)
    }
  }
- button.onclick=()=>{if(!running&&elapsed>=duration)elapsed=0;play(!running);update()}
+ button.onclick=()=>{
+   closeDrawer()
+   if(!running&&mode!=='geo'&&index===collection().length-1)browse(mode,0)
+   if(!running&&mode==='geo'&&elapsed>=duration)elapsed=0
+   if(!running&&mode==='geo'&&eventIndex!==-1){eventIndex=-1;custom=null}
+   play(!running);update()
+ }
  $('eraSkip').onclick=()=>exit()
- slider.oninput=()=>seek(535-Number(slider.value))
- for(const b of $('eraMarks').children){b.style.left=(535-Number(b.dataset.age))*100/535+'%';b.onclick=()=>seek(Number(b.dataset.age))}
+ slider.oninput=()=>{closeDrawer();if(mode==='geo')seek(535-Number(slider.value));else browse(mode,Number(slider.value))}
  dialog.addEventListener('cancel',e=>{e.preventDefault();exit()})
  dialog.addEventListener('keydown',e=>{
    e.stopPropagation()
+   if(e.key==='Escape'){e.preventDefault();if(!panel.hidden)closeDrawer();else exit();return}
+   if(e.target===$('eraSearch')||e.target===$('eraPeers'))return
    if(e.code==='Space'&&!e.repeat){e.preventDefault();button.click()}
-   if(e.key==='Escape'){e.preventDefault();exit()}
+   if(e.target!==slider)cameraKeys(e)
  })
  addEventListener('resize',()=>{if(dialog.open&&!closing)update()})
  $('eraReplay').onclick=()=>show(true)
@@ -1390,12 +2018,15 @@ body:is(.sailing,.learning) #lower{bottom:19px}
    show()
  }
  addEventListener('hashchange',()=>{
-   if(location.hash==='#intro')startIntro()
+   if(isEntry(location.hash)){
+     if(!dialog.open)startIntro()
+     else{resetStory();play(true);directEntry(location.hash);update()}
+   }
    else if(location.hash==='#globe')exit()
  })
  let watched=false
  try{watched=!!sessionStorage.getItem(seen)}catch{}
- if(location.hash==='#intro'||(!location.hash&&!document.body.dataset.industry&&!reduce.matches&&!watched))startIntro()
+ if(isEntry(location.hash)||(!location.hash&&!document.body.dataset.industry&&!reduce.matches&&!watched))startIntro()
 })()
 </script>
 <script>;(async()=>{
