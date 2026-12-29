@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>地球漫游 · 从远古大陆到今天</title>
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="拖动时间轴，看 5.35 亿年来的海陆变迁。切换三维地球、世界全图和山地近景，跟随水流、远洋航线，探索各地的气候、作物、文化与产业。">
+<link rel="icon" href="data:,">
+<style>:root{--fg:#edf8ff;--muted:#b5c8d7;--accent:#90efdb;--line:rgba(181,211,244,.17);color-scheme:dark;font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--fg);background:#030712;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+html,body,main,canvas,#boot{margin:0;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+button,input{border:0;font:inherit;background:transparent;color:inherit}
+body{font-size:14px;user-select:none;overscroll-behavior:none}
+button{font-weight:500;display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0;transition:background .16s,color .16s}
+button:hover,.glass.square:hover,#north:hover{background-color:#b6dcff24;color:#fff}
+button:active{transform:scale(.96)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button svg{pointer-events:none}
+button:disabled{opacity:.35;pointer-events:none}
+[hidden],.isFlat .globeOnly,.isFlat #north,.isFlat #spin,.isFlat #cloud,.noUI header,.noUI #lower,.noUI #status,.noUI #hint,.noUI .rail{display:none!important}
+#labels{cursor:grab;touch-action:none;outline:none}
+#labels.drag{cursor:grabbing}
+#labels.over{cursor:pointer}
+header{position:absolute;left:30px;right:30px;top:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:center;font-size:21px;font-weight:620;line-height:1.3;gap:11px;letter-spacing:3.3px;text-shadow:0 1px 8px #000;pointer-events:none}
+.brand svg{color:var(--accent);filter:drop-shadow(0 0 8px #4789c144)}
+.brand small{display:block;letter-spacing:2.1px;font:500 9px/1.7 "Segoe UI",Arial;letter-spacing:2.1px;color:#b6cedc}
+.glass,dialog{border:1px solid var(--line);background:rgba(12,21,34,.82);box-shadow:0 8px 28px #00000024,inset 0 1px 1px #ffffff04;backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);border-radius:15px}
+nav,.tools,.field,.bar,.pair{display:flex;align-items:center}
+nav{position:absolute;left:50%;transform:translateX(-50%);gap:4px;padding:4px}
+nav button{height:36px;padding:0 18px;border-radius:11px;color:var(--muted)}
+nav button[aria-pressed=true]{background:#b1e8eb22;color:var(--accent);box-shadow:inset 0 0 0 1px #90efdb15}
+.tools{gap:10px}
+.square,.field{height:42px;border-radius:13px}
+.square{width:42px}
+#finder{position:relative}
+.field{width:194px;padding-right:12px;gap:0;color:#c4d3e1}
+.field button{width:42px;height:100%;border-radius:12px}
+input[type=search]{color:var(--fg);width:100%;min-width:0;outline:none;padding:0 4px 0 0}
+input::placeholder{color:#afbfcb}
+.field:focus-within{border-color:#90efdb88}
+.field:focus-within kbd{display:none}
+kbd{padding:2px 5px;border-radius:5px;font:12px/1.05 Consolas,monospace;color:#c0cfdc;border:1px solid #a8cde13c;background:#fff1}
+.rail{display:flex;position:absolute;right:30px;top:50%;align-items:center;transform:translateY(-50%);flex-direction:column;gap:14px}
+#north{border-radius:50%;width:54px;height:54px}
+#needle{transform-origin:28px 28px}
+.zoom{display:flex;flex-direction:column;border-radius:13px;align-items:center}
+.zoom button{width:40px;height:42px;border-radius:12px}
+i{height:24px;width:1px;background:var(--line);display:block;margin:0 6px}
+.zoom i{height:1px;width:24px;margin:0}
+#lower{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px)}
+.bar{padding:6px;gap:2px;border-radius:18px}
+.bar button{border-radius:12px;height:42px;padding:0 14px;white-space:nowrap}
+.bar button:is([aria-pressed=true],[aria-expanded=true]){color:var(--accent);background:#69dcc412}
+.bar button:is([aria-pressed=true],[aria-expanded=true]):hover{background:#69dcc424}
+#note{position:absolute;bottom:calc(100% + 16px);left:50%;transform:translateX(-50%);border-radius:24px;color:var(--fg);background:#081320dd;box-shadow:0 2px 15px #0002;opacity:0;transition:opacity .25s;font-size:13px;line-height:1.5;white-space:nowrap;padding:7px 16px;pointer-events:none}
+#note.on{opacity:1}
+#status,#hint{position:absolute;bottom:31px;pointer-events:none;text-shadow:0 1px 6px #010513,0 0 10px #010513,0 0 18px #010513}
+#status{left:32px}
+#readout{display:flex;align-items:center;gap:12px}
+#readout small{font-size:12px;color:#c1cfda}
+#height{font-variant-numeric:tabular-nums;font-size:16px;font-weight:550}
+#location{font:13px/1.45 Consolas,monospace;color:#c5d5e2;letter-spacing:.6px;margin-top:5px;white-space:pre}
+#hint{right:31px;color:#b4c4d2;font-size:12px;bottom:44px}
+.pop{background:rgba(12,21,34,.96);position:absolute;bottom:calc(100% + 14px);width:312px;max-width:calc(100vw - 28px);max-height:calc(100dvh - 166px);padding:17px 20px 20px;overflow:auto;scrollbar-width:thin}
+#options{left:50%;transform:translateX(-50%)}
+#trips{left:0;width:332px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;font-size:16px;letter-spacing:1px;font-weight:600;margin-bottom:10px}
+.close{width:27px;height:27px;border-radius:8px;color:var(--muted)}
+.fieldrow{display:flex;align-items:center;justify-content:space-between;margin:13px 0 7px;font-size:14px}
+label,input[type=checkbox],input[type=range]{cursor:pointer}
+output{color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--accent);width:100%;margin:4px 0 7px;height:5px;padding:0}
+input[type=checkbox]{margin:0;appearance:none;width:34px;height:20px;padding:3px;background:#435264;border-radius:12px}
+input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#e3edf3;transition:transform .16s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked:before{transform:translateX(14px);background:#182636}
+.pair{margin-top:18px;gap:10px}
+.pair button{font-size:13px;background:#c0e1ff10;border:1px solid var(--line);border-radius:10px;flex:1;height:36px}
+.pair button:hover{color:var(--accent);border-color:var(--accent)}
+#results{right:0;top:54px;bottom:auto;padding:8px;width:300px;max-height:calc(100dvh - 195px)}
+#results .heading{font-weight:500;color:var(--muted);font-size:12px;padding:7px 10px}
+.item{display:flex;width:100%;gap:12px;padding:12px 9px;border-radius:10px;text-align:left}
+.item .ico{color:var(--accent);display:inline-flex}
+.item span:nth-child(2){flex:1}
+.item small{color:var(--muted);font-size:12px}
+.item.current{background:#9be6d91a}
+#triplist{margin:0 -8px -8px}
+dialog{color:var(--fg);width:min(468px,92vw);max-height:85dvh;padding:22px 26px;scrollbar-width:thin;background:#0d1829f7;user-select:text}
+dialog h3{font-size:14px;margin:20px 0 8px}
+dialog p{margin:8px 0;font-size:13px;line-height:1.8;color:#c6d4de}
+dialog a{color:var(--accent);text-decoration:none}
+dialog::backdrop{background:#0008}
+#boot{pointer-events:none;background:#040a15;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--muted);transition:opacity .4s}
+.loader{width:36px;height:36px;border-radius:50%;border:2px solid #b2c2d23d;border-top-color:var(--accent);animation:turn .9s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+#shapeTools{position:absolute;top:92px;left:30px}
+.isFlat #shapeTools,.noUI #shapeTools{display:none}
+#shapeTools:has(#shapePanel:not([hidden]))~#status{opacity:0}
+@media(min-height:755px) and (min-width:1100px){#shapeTools:has(#shapePanel:not([hidden]))~#status{opacity:1}}
+#shape{background:#0c1521cc;height:38px;font-size:13px;padding:0 12px;border-radius:12px}
+#shape svg:first-child{color:var(--accent)}
+#shape small{color:var(--accent);font-size:12px;letter-spacing:.2px;border-left:1px solid var(--line);padding-left:9px;margin-left:1px}
+#shape:hover{background:#142838}
+#shape[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#shapePanel{left:0;top:49px;bottom:auto;width:294px;max-height:calc(100dvh - 236px)}
+#shapePanel p{font-size:12px;line-height:1.65;color:var(--muted);margin:9px 0 13px}
+#shapePanel .fieldrow{margin-top:10px}
+.dim{display:flex;justify-content:space-between;color:var(--fg);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.9}
+.dim span{color:var(--muted)}
+.restore{background:#90efdb22;color:var(--accent);display:block;height:35px;width:100%;border-radius:10px;margin-top:10px;font-size:13px}
+#zoomFactor{font:12px/16px Consolas,monospace;font-variant-numeric:tabular-nums;color:#b7d9de}
+header{z-index:3}#shapeTools{z-index:2}#lower{z-index:2}
+@media(max-width:1080px){#hint{display:none}.bar button{padding:0 11px}.field{width:156px}}
+@media(max-width:960px){#shapeTools{top:78px;left:18px}#status{bottom:100px;left:20px}header{left:18px;top:16px;right:18px}.rail{right:18px}#lower{bottom:18px}.brand{font-size:18px}.field{width:130px}.field kbd{display:none}}
+@media(max-width:820px){
+.field{width:42px;padding:0}input[type=search]{display:none}.tools{gap:7px}
+#finder.open{position:fixed;top:12px;left:14px;right:14px;z-index:3}
+#finder.open .field{width:100%;background:#0e1827;padding-right:12px}
+#finder.open input{display:block}#results{width:100%;top:48px}
+nav button{padding:0 11px;font-size:13px;gap:6px}.brand small{display:none}
+.brand{letter-spacing:2px;font-size:16px;gap:7px}.brand svg{width:32px}.rail{right:12px}
+.bar button{padding:0 9px}
+}
+@media(max-width:640px){
+#shapeTools{left:13px;top:68px}#shape small{max-width:208px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shape{height:32px;font-size:12px;padding:0 8px;gap:6px}
+#shapePanel{max-height:calc(100dvh - 212px);top:39px}#shapePanel p{line-height:1.45}
+.brand div,#expand{display:none}
+header{left:12px;right:12px;top:12px}
+nav{left:46%;padding:3px}nav button{font-size:13px;padding:0 10px;height:34px}
+nav button svg{display:none}.bar button{flex-direction:column;padding:0 7px;height:47px;font-size:11.5px;gap:4px;min-width:42px}
+.bar{padding:5px;gap:1px}.bar i{margin:0 3px;height:23px}
+.rail{top:auto;bottom:95px;transform:none;gap:9px}
+.rail .square,.zoom button{width:36px;height:36px}
+#north{width:44px;height:44px}#north svg{width:44px}
+#lower{bottom:max(15px,env(safe-area-inset-bottom))}
+#status{left:16px;bottom:94px}#height{font-size:14px}#location{font-size:12px}
+#trips{left:50%;transform:translateX(-50%)}#note{bottom:calc(100% + 80px)}
+.tools .square,.field,.field button{height:36px;width:36px}.tools{gap:5px}.field button{width:34px}
+}
+@media(max-height:520px){#shapeTools{top:58px;left:12px}#shapePanel{max-height:calc(100dvh - 150px);top:44px}header{top:8px}.rail{gap:7px;right:10px;top:49%;transform:translateY(-50%);bottom:auto}#lower{bottom:8px}.bar button{height:36px;flex-direction:row;padding:0 8px}.bar button svg{width:16px}#status,#hint{display:none}.pop{max-height:calc(100dvh - 128px)}#results{max-height:calc(100dvh - 140px)}}
+body:not(.near) .nearOnly,body:not(.near) #highControls,.near #shapeTools,.near #spin,.near #cloud,.near #splash,.near .farOnly,.noUI #highControls{display:none!important}
+#highControls{position:absolute;left:30px;top:94px;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:max-content;max-width:310px}
+.mountain-place{display:flex;align-items:start;flex-direction:column;padding:11px 15px 9px;gap:3px;border-radius:14px}
+#site{color:#f4fcff;cursor:pointer;background:transparent;border:none;font-size:16px;font-weight:600;width:100%;letter-spacing:.6px;margin-left:-3px;outline-color:var(--accent)}
+#site option{background:#101e2f;color:#f4f9fe;letter-spacing:0;font-size:14px}
+#source{color:var(--accent);font-size:12px;line-height:1.6;cursor:default}
+#source.retry{cursor:pointer;color:#ffd994}
+.look{display:flex;padding:4px;border-radius:13px}
+.look button{font-size:13px;min-width:56px;flex:1;padding:7px 11px;border-radius:9px}
+.look button[aria-pressed=true]{color:var(--accent);background:#85f5d724}
+.near .brand{filter:drop-shadow(0 2px 6px #00123199)}
+.near #status{background:#0a192bbc;border:1px solid #b7d6ea30;padding:11px 15px;border-radius:14px;backdrop-filter:blur(15px);bottom:26px;left:30px}
+.near #hint{color:white;font-weight:500}
+.near #location{font-size:12px}
+#rangeInfo{margin-top:6px;color:var(--accent);font-size:12px;letter-spacing:.5px}
+.near #options{max-height:calc(100dvh - 165px)}
+.near #zoomFactor{font-size:11px;min-width:42px;text-align:center}
+.near:not(.noUI) #view:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#02152e39,transparent 18%,transparent 82%,#03102355)}
+#orbit[aria-pressed=true]{color:var(--accent)}
+
+#sectionChart{position:absolute;z-index:1;width:min(510px,calc(100% - 28px));bottom:102px;left:50%;transform:translateX(-50%);padding:11px 14px 8px;background:#0a1829e8}
+#sectionChart>div{display:flex;align-items:center;gap:13px;font-size:13px}
+#sectionChart #lineHeight{color:#9cffe0;font-variant-numeric:tabular-nums}
+#lineDelta{font-size:12px;color:#ccdae5}
+#closeChart{margin-left:auto;width:25px;height:25px;border-radius:8px}
+#profileCanvas{display:block;position:relative;width:100%;height:106px;cursor:crosshair;touch-action:none}
+.noUI #sectionChart{display:none}
+@media(max-width:1030px){.sectionOn #status{display:none}}
+@media(max-width:680px){#sectionChart{bottom:86px}#profileCanvas{height:85px}#sectionChart>div{font-size:12px;gap:9px}.sectionOn .rail{bottom:244px}#site{max-width:140px}}
+@media(max-width:370px){#highControls{flex-direction:column!important}.look button{min-width:36px!important}.sectionOn .rail{display:none}}
+@media(max-height:530px){#sectionChart{bottom:58px}#profileCanvas{height:66px}}
+#info summary,summary{cursor:pointer}
+@media(max-width:1020px){
+ nav button{padding:0 12px}
+ .field{width:133px}
+ .near #status{bottom:94px;left:18px}
+ #highControls{top:75px;left:18px}
+}
+@media(max-width:900px){
+ .field{width:42px;padding:0}input[type=search]{display:none}
+ #finder.open{position:fixed;top:12px;left:14px;right:14px;z-index:3}
+ #finder.open .field{width:100%;background:#0e1827;padding-right:12px}
+ #finder.open input{display:block}#results{width:100%;top:48px}
+ .brand div{display:none}
+ nav button{padding:0 9px}
+}
+@media(max-width:680px){
+ nav button svg,.brand div,#expand{display:none}
+ nav button{font-size:12px;gap:0;padding:0 7px}
+ .brand{visibility:hidden}
+ nav{left:0;transform:none}
+ #highControls{left:12px;top:64px;gap:6px;max-width:calc(100vw - 24px);flex-direction:row;align-items:start}
+ .mountain-place{padding:7px 10px 5px;border-radius:11px;max-width:185px}
+ #site{font-size:13px}#source{font-size:10px;text-align:left}
+ .look{padding:3px}.look button{padding:7px 6px;font-size:12px;min-width:40px}
+ .near #status{padding:7px 11px;left:12px;bottom:91px}
+ #rangeInfo{font-size:11px;margin-top:3px}.near #location{font-size:11px;margin-top:3px}
+ .near #zoomFactor{min-width:36px;font-size:10px}
+ .near #options{max-height:calc(100dvh - 158px)}
+ .near .bar button{padding:0 9px}
+}
+@media(max-height:520px){
+ #highControls{top:62px;left:12px;gap:5px}
+ .mountain-place{padding:5px 10px}#site{font-size:12px}#source{font-size:10px}
+ .look button{padding:4px 6px;font-size:12px;min-width:43px}
+ .near #options{max-height:calc(100dvh - 130px)}
+}
+#topicsPanel{left:50%;transform:translateX(-50%);width:368px;display:flex;flex-direction:column;padding:15px 16px 10px;max-height:min(545px,calc(100dvh - 160px))}
+#topics.filtered{position:relative}
+#topics.filtered:after{content:'';position:absolute;top:6px;right:5px;border-radius:50%;background:#91efdb;width:6px;height:6px}
+#resetFilter{font-size:12px;color:var(--accent);padding:5px 9px;margin-right:6px;border-radius:7px}
+#topicArea{width:100%;height:37px;padding:0 8px;border:1px solid #b3d0ed45;border-radius:9px;color:#effaff;background:#1a2a3c;font:inherit;cursor:pointer;flex-shrink:0}
+#spotCount{margin:0 auto 0 10px;color:var(--accent);font-size:12px;letter-spacing:0;font-weight:400}
+#topicKinds{margin:11px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#topicKinds button{font-size:13px;padding:6px 1px;color:#cad8e4;border-radius:7px;background:#d9eaff08;gap:6px}
+#topicKinds button:hover,#topicList button:hover{background:#c0f4e61a}
+#topicKinds button[aria-pressed=true]{background:#93f1d929;color:var(--accent);box-shadow:inset 0 0 0 1px #93f1d93d}
+#topicKinds button:before,.topicDot{content:'';width:7px;height:7px;background:var(--mark);border-radius:50%;display:inline-block;flex-shrink:0}
+#topicKinds button:first-child:before{display:none}
+#topicList{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-top:1px solid var(--line);padding-top:5px}
+#topicList button{width:100%;text-align:left;justify-content:start;gap:9px;padding:8px 7px;min-height:45px;border-radius:9px}
+#topicList small{color:#b8c8d5;font-size:11.5px;margin-left:auto;white-space:nowrap}
+#topicList p{font-size:13px;line-height:1.8;color:var(--muted);text-align:center}
+#boundaryKey{display:flex;align-items:center;gap:14px;font-size:11.5px;color:#c8d9e9;margin-bottom:14px}
+#boundaryKey span{display:flex;align-items:center;gap:6px}
+#boundaryKey span:before{content:'';height:0;width:20px;border-top:2px solid #ffdc9b}
+#boundaryKey{gap:11px;margin-bottom:10px}
+#boundaryKey span{gap:4px}
+#boundaryKey span:before{border-color:#fff6c7;width:16px}
+#boundaryKey span:nth-child(2):before{border-top:2px dashed #ff7752}
+#boundaryKey span:nth-child(3):before{border-color:#a6ebff}
+#colorSettings{display:flex;align-items:center;gap:10px;font-size:12px;color:#c7d5e3;white-space:nowrap;margin:8px 0 0}
+#colorSettings input{min-width:42px;margin:0 0 0 3px;flex:1}
+#colorSettings output{width:34px;text-align:right}
+.mapTip{font-size:12px;color:#afc5d3;line-height:1.55;margin:4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#countryReadout{margin-bottom:5px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+#countryReadout:before,#selectedSwatch{display:block;content:'';background:var(--swatch);width:11px;height:11px;border-radius:4px;box-shadow:inset 0 0 0 1px #fff5,0 1px 4px #0004;flex-shrink:0}
+#selectedCountry{position:absolute;display:flex;align-items:center;top:80px;left:50%;transform:translateX(-50%);gap:8px;max-width:90vw;padding:5px 6px 5px 13px;border-radius:13px;background:#0c1e2dee;white-space:nowrap;font-size:13px;z-index:1}
+#selectedName{font-weight:600;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#partsList{font:inherit;max-width:39vw;background:#22394b;color:#baf6e7;border:none;border-radius:8px;padding:5px 6px;cursor:pointer}
+#clearPick{height:26px;width:26px;border-radius:7px;flex:none}
+body.noUI #selectedCountry,body:has(#finder.open,.pop:not([hidden]),#shapePanel:not([hidden])) #selectedCountry{display:none}
+@media(max-width:960px){#selectedCountry{top:68px}}
+@media(max-width:640px){#selectedCountry{top:61px;gap:6px;font-size:12px}body:has(#selectedCountry:not([hidden])) #shapeTools{display:none}}
+#chooseKind{width:100%;height:32px;color:var(--accent);background:#81f8d70d;border-radius:7px;font-size:13px}
+#chooseKind span{font-size:18px;line-height:1}
+#spotCard{position:absolute;top:148px;left:30px;width:286px;padding:13px 16px 11px;background:#09182aeb;box-shadow:0 10px 38px #0413224d;user-select:text}
+.spotHead,.spotFoot{display:flex;align-items:center;gap:8px}
+.spotHead button,.spotFoot button{border-radius:7px;min-height:26px;min-width:26px}
+#closeSpot{margin-left:auto}
+#spotType{color:var(--mark);font-size:12px;background:#ffffff0f;border-radius:6px;padding:3px 7px}
+#spotTopic{font-size:12px;color:var(--muted)}
+#spotTopic:after{content:'›';font-size:15px}
+#spotCard h2{font-weight:600;font-size:21px;letter-spacing:.4px;margin:10px 0 3px}
+#spotEn{font-size:12px;color:#acc5d6;line-height:1.35}
+#spotCard p{font-size:13.5px;line-height:1.8;color:#e1edf6;margin:10px 0 11px}
+.dashKey{display:inline-block;width:17px;height:3px;margin:0 7px 4px 0;border-radius:3px;background:#ffce66;box-shadow:0 0 0 1px #071d30}
+.seaCaption{font-size:12px;color:#b7cbd9;margin-top:-3px}
+#islandNote,#eastNote{margin:0 0 10px;color:#b6cbdb;font-size:12px;line-height:1.6}
+#islandNote a,#eastNote a{color:#f3bbd6;text-underline-offset:2px}
+#islandTabs,#eastTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}
+#islandTabs button,#eastTabs button{border-radius:7px;font-size:13px;background:#ffffff0e;color:#d7e9f6;min-height:30px}
+#islandTabs button:hover,#eastTabs button:hover{background:#ffffff1f}
+#eastTabs button{font-size:12px}
+#eastZoom{background:#8efbde17;border-radius:7px;width:100%;color:var(--accent);padding:5px;margin:0 0 7px;font-size:12px}
+#eastZoom:hover{background:#8efbde26}
+#islandTabs button[aria-pressed=true],#eastTabs button[aria-pressed=true]{background:#ed92bd26;color:#ffd1e8;box-shadow:inset 0 0 0 1px #ed92bd63}
+.spotFoot{border-top:1px solid var(--line);padding-top:8px}
+.spotFoot a{color:var(--accent);text-decoration:none;font-size:12px}
+.spotFoot a:hover{text-decoration:underline}
+.spotFoot span{flex:1}.spotFoot small{font-size:12px;font-variant-numeric:tabular-nums;color:#b8cedd}
+.spotFoot button{background:#b1dafe12}
+.isFlat #spotCard{top:94px}
+.noUI #spotCard,body:has(#shapePanel:not([hidden])) #spotCard,body:has(#topicsPanel:not([hidden])) #spotCard{display:none}
+.near #spotCard{top:222px}
+@media(max-width:1280px){#hint{display:none}}
+@media(max-width:1100px){#spotCard{left:18px;top:132px;width:242px}.isFlat #spotCard{top:80px}.near #spotCard{top:206px}.bar button{padding:0 10px}}
+@media(max-width:920px){#spotCard{left:14px;top:auto!important;bottom:100px;width:272px}body:has(#spotCard:not([hidden])) #status{display:none}body:has(.pop:not([hidden])) #spotCard{display:none}.near .bar button,.bar button{padding:0 8px}.bar i{margin:0 1px}}
+@media(max-width:700px){
+ #lower{max-width:calc(100% - 10px)}
+ .bar button,.near .bar button{flex-direction:column;gap:4px;height:46px;font-size:11.5px;padding:0 5px;min-width:clamp(34px,11.4vw,45px)}
+ .bar{gap:1px;padding:4px}.bar i{display:none}
+ #spotCard{bottom:84px;width:min(360px,calc(100% - 74px));padding:10px 12px 8px;left:12px;max-height:34dvh;overflow:auto}
+ #spotCard h2{font-size:17px;margin:5px 0 0}#spotEn{display:none}
+ #spotCard p{font-size:12.5px;line-height:1.55;margin:6px 0 8px}.spotFoot{padding-top:6px}
+ #topicsPanel{max-height:calc(100dvh - 162px)}
+ .sectionOn #spotCard{display:none}
+}
+@media(max-height:620px){#spotCard{top:112px!important;bottom:auto;max-height:calc(100dvh - 205px);overflow:auto;width:min(248px,35vw)}.near #spotCard{display:none}#topicsPanel{max-height:calc(100dvh - 134px)}}
+@media(max-width:370px){.bar button,.near .bar button{min-width:34px;padding:0 4px}.spotFoot{gap:5px}}
+
+.controlKey{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:#56dfff;box-shadow:-8px 0 #ff796d,8px 0 #ffde68;margin:0 11px 2px 8px}
+#controlLegend{position:absolute;top:92px;right:30px;width:252px;padding:10px 13px 12px;background:#091b2ceb;z-index:1;box-shadow:0 8px 35px #05142740}
+.noUI #controlLegend,body:has(#finder.open,.pop:not([hidden]),#shapePanel:not([hidden])) #controlLegend{display:none}
+.controlHeading,#controlBadge{display:flex;align-items:center;gap:6px}
+.controlHeading button{height:25px;border-radius:6px}
+#foldControl{font-weight:600;gap:9px}
+#foldControl:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid var(--muted);border-width:0 1.5px 1.5px 0;margin:-3px 3px 0 0}
+#foldControl[aria-expanded=true]:after{transform:rotate(225deg);margin:3px 3px 0 0}
+#seaHome{margin-left:auto;font-size:12px;padding:0 7px;color:var(--accent);background:#96f3e012}
+#closeControl{width:25px;color:#d5dfed}
+#controlKeys{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 5px;margin:9px 0}
+#controlKeys button{justify-content:start;border-radius:6px;padding:5px 6px;gap:6px;background:#d4eaff0b;font-size:12px;white-space:nowrap;min-height:28px}
+#controlKeys button:hover{background:#e3f5ff22}
+#controlKeys button[aria-pressed=true]{color:var(--mark);box-shadow:inset 0 0 0 1px var(--mark);background:#e3f5ff15}
+#controlKeys button[data-code=""] i{background:conic-gradient(#ff796d 20%,#d2a1ff 20% 40%,#ffde68 40% 60%,#56dfff 60% 80%,#71f39b 80%)}
+#controlKeys button[data-code=""][aria-pressed=true]{box-shadow:inset 0 0 0 1px #a5f8dc80}
+#controlKeys small{font-size:11px;color:#bfccdc;margin-left:auto;font-variant-numeric:tabular-nums}
+#controlKeys i,#controlActor:before{content:'';display:inline-block;background:var(--mark);width:9px;height:9px;border-radius:100%}
+#controlKeys :is([data-code=none],[data-code=unclear]) i{transform:rotate(45deg);border-radius:1px;width:8px;height:8px}
+#controlSites{width:100%;height:32px;background:#173149;color:#e3f5ff;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:0 5px;cursor:pointer}
+.controlInfo{color:#afc6d9;font-size:11px;line-height:1.6;margin-top:8px}
+#controlCaveat{margin:0 0 9px}
+#islandNote:has(#controlToggle[aria-pressed=false]) #controlCaveat,body:has(#seaDashes:not(:checked)) #controlCaveat{display:none}
+#controlToggle{width:100%;border-radius:7px;padding:7px;color:#c4f6ed;background:#78f2d815;margin-bottom:8px;font-size:13px}
+#controlToggle:hover{background:#79e9d029}
+#controlToggle[aria-pressed=true]{display:none}
+#controlDetail{border-top:1px solid var(--line);margin:11px 0 10px;padding:11px 0 10px;border-bottom:1px solid var(--line)}
+#controlActor{color:var(--mark);font-size:16px;display:flex;align-items:center;gap:7px}
+#controlStatus{color:#d7e9f6;letter-spacing:.4px;background:#d8efff13;margin-left:auto;border-radius:6px;font-size:12px;padding:3px 7px}
+#spotCard #controlText{margin:7px 0 6px}
+#controlRefs{display:grid;gap:4px}
+#controlRefs a{color:var(--accent);font-size:11.5px;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
+#controlRefs a:hover{text-decoration:underline}
+#spotCard{scrollbar-width:thin;overscroll-behavior:contain}
+#spotCard:has(#controlDetail:not([hidden])) #spotDesc{font-size:12.5px;color:#c3d2e0;line-height:1.65}
+@media(min-width:701px){#spotCard{max-height:calc(100dvh - 246px);overflow:auto}.isFlat #spotCard{max-height:calc(100dvh - 200px)}}
+@media(max-height:960px),(max-width:1120px){#controlLegend{right:94px;top:86px}}
+@media(max-width:960px){#controlLegend{top:74px;right:68px;width:240px;padding:8px 10px}}
+@media(max-width:700px){
+ #controlLegend{top:62px;right:10px;width:220px;padding:6px 8px}
+ #controlLegend:has(#controlBody:not([hidden])){width:min(370px,calc(100vw - 20px))}
+ body:has(#controlLegend:not([hidden])) #shapeTools{display:none}
+ #controlKeys{grid-template-columns:repeat(3,1fr);margin:5px 0}
+ #controlKeys button{padding:4px;font-size:11.5px;min-height:25px;gap:4px}
+ .controlInfo{font-size:10.5px;margin:5px 0 1px;line-height:1.3}
+ .controlInfo br{display:none}
+ #controlSites{height:29px}
+ #controlDetail{margin:6px 0;padding:7px 0}
+ #controlActor{font-size:14px}
+}
+@media(max-height:620px){#controlLegend{top:60px;right:65px;max-height:calc(100dvh - 150px);overflow:auto}#spotCard{max-height:calc(100dvh - 205px)}}
+
+#spotCard.seaSummary{--mark:#90efdb!important}
+@media(max-width:700px){
+ #spotCard.seaSummary :is(#controlCaveat,.spotFoot,#spotEn){display:none}
+ #spotCard.seaSummary #spotDesc{line-height:1.5;margin-bottom:6px;font-size:11.5px}
+ #spotCard.seaSummary :is(#islandNote,#islandTabs){margin:0}
+}
+@media(max-width:700px) and (max-height:770px){
+ #spotCard.seaSummary #spotDesc{display:none}
+ #spotCard.seaSummary h2{margin-bottom:6px}
+}
+.story{position:absolute;left:28px;top:91px;max-height:calc(100dvh - 193px);width:310px;padding:16px;display:flex;flex-direction:column;background:#091a2bec;border:1px solid #a8dfe634;box-shadow:0 9px 30px #0004;z-index:1;overflow:auto;scrollbar-width:thin}
+.storyTitle,.waterTabs,.player,.voyStats,.seaFine,.caseFoot,.featureLink{display:flex;align-items:center}
+.storyTitle{font-weight:600;letter-spacing:1px;font-size:16px;gap:9px;margin-bottom:11px}
+.storyTitle>span{display:flex;color:var(--accent)}
+.storyTitle button{border-radius:7px;width:28px;height:28px;color:#bacddb}
+.storyTitle button:first-of-type{margin-left:auto}
+.story select{width:100%;border:1px solid #abc7db40;background:#1b3246;color:#f4fbff;font:600 14px "Microsoft YaHei",sans-serif;padding:0 7px;border-radius:9px;height:39px;flex-shrink:0;cursor:pointer}
+.story button{border-radius:8px}
+.waterTabs,.player,.caseFoot,#factorTabs{gap:6px;margin:10px 0}
+.waterTabs button,.player button,.caseFoot button,#factorTabs button{font-size:12px;flex:1;background:#9cbfe417;color:#d8e7fa;height:32px;gap:4px;white-space:nowrap}
+.waterTabs button:hover,.player button:hover,.caseFoot button:hover,#factorTabs button:hover{background:#9adfe32b}
+.waterTabs button[aria-pressed=true],#factorTabs button[aria-pressed=true]{color:var(--accent);background:#72ffdb1f;box-shadow:inset 0 0 0 1px #7ffff138}
+.waterTabs svg{width:15px}
+.voyStats{justify-content:space-between;gap:7px;font-size:12px;margin:5px 0 1px}
+#shipFrom{font-weight:500;color:#f5dc9c;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#shipDistance{font-size:11.5px;white-space:nowrap;color:#b6cfde;font-variant-numeric:tabular-nums}
+#progressShip{height:14px;margin:6px 0 2px;flex-shrink:0}
+.player{margin:6px 0 2px}
+.player button{font-size:13px;height:34px}
+#playShip{color:#0a303a;background:var(--accent);font-weight:650;flex:2.2}
+#playShip:hover{background:#c0ffec}
+#shipNote{font-size:13px;line-height:1.65;color:#d9e5f1;margin:10px 0;min-height:43px}
+#showStops{padding:8px 1px;justify-content:space-between;color:#b4cddd;font-size:12px;border-top:1px solid var(--line);border-radius:0}
+#stops,#caseBody{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#416074 #0000;position:relative;min-height:64px}
+#stops button{display:flex;justify-content:flex-start;gap:8px;width:100%;padding:7px 8px;min-height:32px;font-size:12.5px;text-align:left}
+#stops small{color:#91c0ce;font:11px Consolas,monospace}
+#stops em{margin-left:auto;font-size:11px;font-style:normal;color:#a9c4d2;white-space:nowrap}
+#stops button[aria-current=true]{background:#86f4d51c;color:var(--accent)}
+.seaFine{justify-content:space-between;color:#91aabf;padding-top:9px;font-size:10.5px}
+.seaFine a,.story a{color:#9dd8da;text-decoration:none}
+#routeNotes a,#caseRefs a{display:block;font-size:12.5px;line-height:1.65;margin:6px 0;overflow-wrap:anywhere}
+#routeNotes a:hover,.story a:hover{text-decoration:underline}
+#historyPanel{width:342px}
+#factorTabs{display:flex;gap:4px;flex-shrink:0}
+#factorTabs button{height:30px;padding:0 5px}
+#factorTabs button:nth-child(2),#factorTabs button:last-child{flex:1.55}
+#caseBody #caseGuide{font-size:12px;color:#bdd3dd;border-left:2px solid #6ab7b8;padding:2px 8px;margin:2px 0 12px;background:#579baf0b}
+#caseRefs a,#routeNotes a{color:var(--accent)}
+#routeNotes p{line-height:1.75}
+#routeNotes h3{margin:16px 0 10px}
+@media(max-width:1000px){#factorTabs button{font-size:11.5px;padding:0 3px}}
+#caseBody{margin:2px -5px 0 0;padding-right:8px;user-select:text}
+#caseTime{color:#f8cf88;font-size:12px}
+#caseTitle{font-size:18px;letter-spacing:.3px;margin:5px 0 7px}
+#caseBody p{margin:3px 0 11px;color:#dbe8f6;font-size:13.5px;line-height:1.67}
+#caseFactors b{font-weight:600;color:var(--accent);font-size:13px}
+#caseRefs{font-size:12px;color:#becddd;margin-bottom:9px}
+.caseFoot{margin:5px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.caseFoot button{flex:none;width:31px}
+#caseCount{font:13px Consolas,monospace;text-align:center;min-width:52px}
+#goOil{margin-left:auto;width:auto;padding:0 12px;gap:6px;color:var(--accent)}
+#regionView{font-size:12px;color:var(--accent);width:auto;padding:0 5px}
+.featureLink,#moreContext{width:100%;justify-content:space-between;background:#95fadd11;color:var(--accent);border-radius:8px;font-size:13px;margin-bottom:10px;padding:9px 10px}
+#moreContext{justify-content:center}
+.featureLink span{font-size:12px;color:#c6dfec}
+body:is(.sailing,.learning) :is(#shapeTools,#highControls,#hint,#sectionChart,#status,#spin,#splash,#orbit,#spotCard,#outward),.noUI .story{display:none!important}
+body:is(.sailing,.learning) #lower{bottom:19px}
+@media(min-width:1100px) and (min-height:860px){#voyage{max-height:calc(100dvh - 162px)}}
+@media(max-width:1240px){#status{bottom:96px;left:20px}#hint{display:none}.bar button{padding:0 10px}.story{top:81px;left:18px;max-height:calc(100dvh - 175px);width:285px}#historyPanel{width:302px}}
+@media(max-width:1000px){.bar button{padding:0 8px}#historyPanel{width:280px}.story{width:264px;padding:12px}}
+@media(max-width:779px){
+ .story,#historyPanel{top:auto;bottom:86px;left:10px;width:calc(100% - 20px);max-height:calc(100dvh - 159px);padding:10px 12px;border-radius:14px;background:#08182af5}
+ #historyPanel{max-height:43dvh}
+ #historyPanel .storyTitle{margin-bottom:4px;font-size:14px}
+ #voyage .storyTitle{margin:0;position:absolute;right:10px;font-size:0;gap:2px;top:10px}
+ #voyage .storyTitle span{display:none}
+ #voyage select{width:calc(100% - 64px);height:30px;font-size:12px}
+ #regionPick{height:31px;font-size:13px}
+ #factorTabs,.waterTabs,.player{margin:5px 0 0}
+ .waterTabs button{height:27px}
+ #progressShip{margin:4px 0 0}
+ .player button{height:28px}
+ #shipNote{font-size:12px;margin:5px 0;line-height:1.5;min-height:0}
+ #showStops{padding:4px 0 0}.featureLink{font-size:12px;padding-inline:5px}.featureLink span{font-size:11px}
+ #stops{max-height:28dvh}
+ .seaFine{font-size:10px;padding-top:4px}
+ #caseBody{margin-top:6px}
+ #caseBody p{font-size:12.5px}
+ .caseFoot{padding-top:5px}
+ #caseTitle{font-size:15px}
+ body:is(.sailing,.learning) .rail{top:74px;bottom:auto;transform:none;right:10px;gap:5px}
+ body:is(.sailing,.learning) :is(#north,#reset){display:none}
+ body:is(.sailing,.learning) #lower{bottom:14px}
+ body:has(.pop:not([hidden])) .story{visibility:hidden}
+ .bar button,.near .bar button{min-width:clamp(32px,10.9vw,44px);padding:0 4px}
+ .bar i{display:none}
+}
+@media(max-height:615px) and (min-width:780px){.story{max-height:calc(100dvh - 138px);top:65px}.storyTitle{margin:0 0 4px}.story select{height:32px}.waterTabs,.player,.caseFoot{margin:4px 0}#shipNote{margin:6px 0}#stops{max-height:134px}}
+@media(max-height:540px) and (max-width:779px){.story,#historyPanel{left:8px;top:58px;bottom:auto;width:290px;max-height:calc(100dvh - 125px)}body:is(.sailing,.learning) .rail{top:60px}}
+@media(max-width:370px){.bar button,.near .bar button{min-width:32px;padding:0 3px}.bar{padding:3px}.near .bar button{font-size:11px}#topicsPanel{padding:10px}.featureLink{font-size:12px}.featureLink span{font-size:11px}}
+#openHydro{background:linear-gradient(100deg,#23608759,#209cba21);color:#a9eaff;margin-bottom:7px;border-color:#65d0ff35}
+#openHydro:hover{background:#258aba52}
+#hydroBrowser{left:50%;transform:translateX(-50%);display:flex;flex-direction:column;width:408px;padding:14px 15px 11px;max-height:min(635px,calc(100dvh - 155px))}
+#hydroCount{margin-left:auto;font-weight:400;font-size:12px;color:#9edff6;margin-right:10px}
+#backTopics{font-size:25px;width:28px;height:27px;border-radius:8px;color:var(--accent);margin-right:6px}
+.waterFilters,#waterKinds,.waterTitle,#waterStops{display:flex;align-items:center;gap:6px}
+#waterKinds{flex:1;padding:3px;border-radius:9px;background:#c8e9ff0c}
+#waterKinds button,#waterStops button{flex:1;border-radius:7px;font-size:13px;min-height:30px;color:#c8dbe7}
+#waterKinds button[aria-pressed=true],#waterStops button[aria-pressed=true]{color:#aeecff;background:#5acad927;box-shadow:inset 0 0 0 1px #8be9ff35}
+#waterArea,#waterFilter{border:1px solid #aec8e433;padding:6px 10px;background:#142b3c;color:#ecf9ff;border-radius:8px;font:inherit;font-size:13px;height:36px}
+#waterArea{cursor:pointer;max-width:35%}
+#waterFilter{margin:10px 0;flex-shrink:0}
+#waterList{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:50px}
+#waterList button{width:100%;border-radius:9px;padding:7px 8px;gap:10px;justify-content:start;text-align:left}
+#waterList button:hover{background:#a5dbff18}
+#waterList button>div{flex:1;min-width:0}
+#waterList strong{font-size:14px;font-weight:600}
+#waterList small{display:block;color:#acc4d6;margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#waterList span,#hydroKind{color:#8adefc;padding:3px 7px;background:#63dcf316;border-radius:6px;font-size:12px}
+#waterList canvas,#hydroThumb{position:static;display:block;width:64px;height:42px;background:#081c2d;border-radius:7px}
+#waterList p{font-size:13px;color:var(--muted)}
+#hydroCard{position:absolute;top:145px;left:30px;width:301px;padding:13px 15px;max-height:calc(100dvh - 245px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#081a2cf0;user-select:text}
+#backHydro{color:#99e2ff;font-size:12px}
+#closeHydro{margin-left:auto}
+.waterTitle{justify-content:space-between;margin:5px 0 3px}
+#hydroName{font-size:21px;line-height:1.3;margin:0;font-weight:600}
+#hydroEn{font-size:12px;color:#b0cadb}
+.waterMap{position:relative;margin:10px 0 7px}
+#hydroThumb{width:100%;height:92px;border:1px solid #769db537;background:linear-gradient(120deg,#122c41,#0b2337)}
+#waterScale{position:absolute;bottom:6px;right:7px;color:#9cbcd4;font-size:10.5px}
+#waterStops{gap:4px}
+#waterStops button{font-size:12px;background:#bad4ff11;min-height:29px}
+#waterStops button:hover{background:#9fe4ff25}
+#hydroFlow{display:block;color:#a9eaff;font-weight:500;font-size:13px;line-height:1.65;margin-top:11px}
+#hydroDesc{font-size:13.5px;line-height:1.75;color:#dce9f4;margin:6px 0 10px}
+.isFlat #hydroCard{top:96px;max-height:calc(100dvh - 198px)}
+.near #hydroCard{top:218px;max-height:calc(100dvh - 316px)}
+.noUI #hydroCard,body:has(.pop:not([hidden]),#shapePanel:not([hidden]),#finder.open) #hydroCard,body:has(#hydroBrowser:not([hidden])) #spotCard,.sectionOn #hydroCard{display:none}
+#regionCredit{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);text-align:center;font-size:10px;color:#ecf6ff;background:#061527b5;border-radius:4px;padding:2px 5px;width:max-content;max-width:98vw;line-height:1.35}
+#regionCredit span+span{margin-left:9px}
+#regionCredit a{color:#ceeeff;text-underline-offset:2px}
+@media(max-width:1100px){#hydroCard{left:16px;width:261px;top:132px}.near #hydroCard{top:210px}#regionCredit{bottom:1px;font-size:9px}}
+@media(max-width:920px){#hydroCard,.isFlat #hydroCard,.near #hydroCard{top:auto;bottom:98px;width:min(338px,calc(100% - 80px));max-height:37dvh;padding:10px 13px}body:has(#hydroCard:not([hidden])) #status{display:none}#hydroName{font-size:17px}#hydroEn{display:none}#hydroThumb{height:63px}#hydroDesc{font-size:12.5px;line-height:1.6}body:has(#regionCredit:not([hidden])) #lower{bottom:max(42px,env(safe-area-inset-bottom))}#regionCredit{font-size:10px}}
+@media(max-width:670px){#hydroCard{left:10px}.waterMap{margin:6px 0}#waterList canvas{width:50px;height:36px}#waterList button{gap:6px;padding:6px 3px}#waterKinds button{font-size:12px}body:has(#regionCredit:not([hidden])) #hydroCard{bottom:112px}#hydroBrowser{max-height:calc(100dvh - 178px)}}
+@media(max-height:590px){#hydroCard,.isFlat #hydroCard,.near #hydroCard{top:108px;bottom:auto;max-height:calc(100dvh - 216px);width:min(250px,33vw)}.near #hydroCard{display:none}}
+#biz{position:absolute;z-index:1;left:24px;top:90px;bottom:116px;display:flex;flex-direction:column;width:316px;max-height:690px;color:#eff9ff;padding:15px 14px 11px;background:linear-gradient(152deg,#122b3ef7,#091726f5 56%);box-shadow:0 12px 48px #0004,inset 0 1px 1px #ffffff10;letter-spacing:.03em;overflow:hidden}
+#biz button,#biz input,#biz select,#biz a{font:inherit;letter-spacing:inherit}
+#biz button{border-radius:8px;min-height:28px}
+#biz button:disabled{opacity:.4;cursor:default}
+#biz a{text-decoration:none;color:var(--accent)}
+#biz a:hover{text-decoration:underline}
+#biz strong,#biz h2{font-weight:600}
+#biz .biz-head{display:flex;gap:7px;align-items:center;line-height:1}
+.biz-head>span:first-child{color:var(--accent);display:flex}
+.biz-head strong{font-size:17px;letter-spacing:.08em}
+#bizTotal{color:#9dd9da;font-size:12px;margin-right:auto;white-space:nowrap}
+#biz .biz-head button{width:27px;background:#a9e8ff09;font-size:18px}
+#biz .biz-head button:hover,.biz-actions button:hover{background:#92e1f636}
+#biz.fold{width:260px;bottom:auto;top:88px;padding:9px 10px}
+#biz.fold>:not(.biz-head),.noUI #biz,.industry #shapeTools,.industry #highControls,.industry #selectedCountry,.industry #status,.industry #hint,.industry #controlLegend{display:none!important}
+#bizBrowser{display:flex;flex-direction:column;gap:9px;margin-top:14px;min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+.biz-scope,.biz-filters,.biz-input,.biz-line,.biz-actions,.biz-summary,.biz-foot,#bizGroup,.biz-refs{display:flex;align-items:center;gap:6px}
+.biz-scope{padding:3px;background:#031322aa;border-radius:10px;gap:0}
+#biz .biz-scope button{flex:1;font-size:12px;color:#afc3d3}
+#biz .biz-scope button[aria-pressed=true]{color:#aaffeb;background:#235351;box-shadow:inset 0 0 0 1px #8ceacd33}
+#biz select,.biz-input{border:1px solid #7093ad4f;padding:6px;background:#122b3b;color:#e5f5ff;border-radius:8px;font-size:13px;height:35px;flex-shrink:0}
+#biz select{cursor:pointer;min-width:0;flex:1}
+#biz .biz-input{padding:0 9px;color:#91aebe}
+.biz-input span{display:flex}
+#biz .biz-input input{min-width:0;flex:1;outline:none;user-select:text;color:#f5faff;display:block;width:auto}
+.biz-input:focus-within{border-color:#7be8e4}
+#biz input::placeholder{color:#a7bfcf;font-size:12px}
+#biz #bizClear,#biz #bizFit,#biz #bizUngroup,#biz .biz-return{color:var(--accent);font-size:12px;padding:0 3px}
+#bizQuick{display:flex;gap:5px;flex-wrap:wrap}
+#biz #bizQuick button,#biz .biz-mini{border-radius:6px;background:#c8edff0d;color:#d2e6f2;padding:0 7px;gap:5px;font-size:11.5px;min-height:24px}
+#biz #bizQuick button:before,.biz-row i,.biz-mini:before{content:'';width:6px;height:6px;background:var(--bc);border-radius:50%;display:inline-block}
+#biz #bizQuick button[aria-pressed=true]{color:var(--bc);box-shadow:inset 0 0 0 1px var(--bc)}
+.biz-summary,#bizGroup{font-size:12px;color:#abccdc;justify-content:space-between;border-bottom:1px solid var(--line);padding:1px 1px 5px}
+#bizGroup{color:#f3dda3}
+#bizList,#bizDetail{overflow:auto;scrollbar-width:thin;scrollbar-color:#708da258 transparent;min-height:86px;overscroll-behavior:contain;flex:1}
+#biz .biz-row{display:flex;width:100%;text-align:left;gap:10px;padding:8px;justify-content:start}
+.biz-row i{height:8px;width:8px;flex-shrink:0;box-shadow:0 0 9px #addaff24}
+.biz-row span:first-of-type{flex:1;min-width:0}
+.biz-row strong,.biz-row small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.biz-row strong{font-size:13.5px}
+.biz-row small,.biz-en,.biz-loc small{display:block;margin-top:3px;font-size:11.5px;color:#acc4d6}
+.biz-tag{color:var(--bc);font-size:11px;white-space:nowrap}
+.biz-row small.biz-unit{white-space:normal;color:#c1dedb;font-size:11px;line-height:1.5}
+#biz #bizNotes{color:var(--accent);min-height:18px;padding:0 2px}
+.biz-foot{margin-top:8px;border-top:1px solid var(--line);justify-content:space-between;padding-top:10px;color:#9ab5c5;font-size:11.5px}
+#bizDetail{margin-top:10px;font-size:13px;line-height:1.65;user-select:text}
+.biz-line small{color:#a8c1d4;flex:1;text-align:right}
+#biz .biz-arrow{width:30px;background:#badbff0e}
+#bizDetail h2{font-size:21px;line-height:1.3;overflow-wrap:anywhere;letter-spacing:.02em;margin:17px 0 0}
+#bizDetail .biz-en{overflow-wrap:anywhere;font-size:13px}
+.biz-pills,.biz-refs{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.biz-loc,.biz-metric{background:#adf1ff0a;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.biz-loc strong{color:var(--bc);font-size:15px}
+.biz-market{margin:11px 2px 0;color:#cfdaea}
+.biz-metric b{font-size:23px;color:#9df1db;line-height:1.35}
+.biz-metric a,.biz-refs{font-size:11.5px}
+.biz-refs{gap:12px;padding-bottom:8px}
+.biz-meter{height:5px;border-radius:4px;background:linear-gradient(90deg,var(--bc) var(--val),#aecad62b var(--val));margin:8px 0}
+.biz-actions{margin-top:12px}
+#biz .biz-actions button{flex:1;background:#1e414a;color:var(--accent);min-height:34px}
+#biz .biz-actions button:hover,#biz #bizQuick button:hover,#biz .biz-mini:hover{background:#36606a}
+#openIndustry{background:linear-gradient(100deg,#166d6559,#209cba21);color:#a0ffe5;margin-bottom:7px;border-color:#65ffd835}
+#industry[aria-pressed=true]{color:#a2f5e2}
+#results .item span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#results .item small{max-width:41%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1120px){#biz{left:14px;top:75px;bottom:97px;width:292px;padding:11px}.bar button,.near .bar button{padding-left:8px;padding-right:8px}}
+@media(max-width:780px) and (min-height:511px){
+ #biz{top:auto;bottom:86px;left:10px;width:min(370px,calc(100vw - 68px));height:min(46dvh,420px);padding:9px 11px}
+ #biz.fold{top:auto;bottom:86px;height:auto}
+ #bizBrowser{gap:5px;margin-top:6px}
+ #bizQuick,.biz-foot #bizHelp{display:none}
+ #biz .biz-head strong{font-size:15px}
+ #biz .biz-head{gap:4px}
+ #biz .biz-head button{width:23px}
+ #biz .biz-scope button{font-size:11.5px}
+ .biz-foot{margin-top:2px;padding-top:3px;text-align:right;justify-content:end;border:none}
+ #biz .biz-row{padding:5px 6px}
+ #biz select,.biz-input{font-size:12px;height:31px}
+ .biz-summary{padding:0;border:none}
+ #bizDetail h2{margin-top:7px}
+ #bizDetail p,.biz-pills,.biz-loc{margin:6px 0}
+}
+@media(max-width:700px){
+ .bar button,.near .bar button{min-width:clamp(31px,10vw,43px);padding:0 3px;gap:2px}
+ .bar,.near .bar{gap:0;padding:3px}
+ .bar i{display:none}
+ #lower{max-width:99vw}
+}
+@media(max-height:630px){#bizQuick{display:none}}
+@media(max-height:510px){#biz{left:8px;top:54px;width:min(276px,62vw);bottom:62px;padding:8px}#bizBrowser{margin-top:4px;gap:5px}#biz.fold{top:54px}.biz-foot{display:none}}
+@media(max-width:370px){#biz{width:calc(100vw - 60px)}.bar button,.near .bar button{min-width:30px;padding:0 2px;font-size:10.5px}}
+#flowAnimation{pointer-events:none}
+#biz .biz-head #bizRiver,#streamPanel .streamHead #streamBiz{color:#99f3e4;background:#5cdbdf16;border:1px solid #6ce0d634;width:auto;font-size:12px;padding:0 7px;white-space:nowrap;letter-spacing:0}
+#biz .biz-head #bizRiver:hover,#streamPanel .streamHead #streamBiz:hover{background:#72e9db36}
+#biz .biz-head:has(#bizRiver){gap:5px}
+#biz .biz-head strong{white-space:nowrap}
+#biz.fold #bizRiver{display:none}
+@media(max-width:1120px){#biz .biz-head #bizRiver,#streamPanel .streamHead #streamBiz{font-size:11px;padding:0 4px}#biz .biz-head:has(#bizRiver){gap:4px}#streamPanel .streamHead{gap:4px}#streamPanel .streamHead strong{font-size:15px}}
+@media(max-width:340px){#biz .biz-head>span:first-child,#streamPanel .streamHead>span{display:none}}
+#startCurrent,#yangtzeTour{display:flex;gap:7px;width:100%;justify-content:flex-start;border-radius:9px;border:1px solid #64f6de42;color:#acfff2;padding:9px 10px;background:linear-gradient(110deg,#0b6e71b5,#184357bf);font-size:13px}
+#startCurrent{margin-top:10px}
+#yangtzeTour{margin-bottom:10px}
+#startCurrent:hover,#yangtzeTour:hover{background:#24747c}
+#startCurrent small,#yangtzeTour small{margin-left:auto;font-size:11.5px;color:#d3f8ff}
+#riverAttribution{position:absolute;bottom:3px;left:12px;font-size:10px;color:#d8f1f6;background:#061527c9;border-radius:5px;padding:3px 6px;line-height:1.32}
+#riverAttribution :is(a,button){color:inherit;text-underline-offset:2px;text-decoration:underline;font-size:inherit;display:inline}
+#streamNotes{width:min(540px,94vw)}
+#streamNotes .sectionhead{display:flex;align-items:center}
+#closeStreamNotes{margin-left:auto}
+#riverRefs{display:grid;gap:4px;font-size:12px}
+#riverRefs a:hover,#streamNotes a:hover,.stationFoot a:hover{text-decoration:underline}
+.streaming :is(#shapeTools,#status,#hint,#controlLegend,#highControls,#selectedCountry),.noUI :is(#streamPanel,#streamTransport),body:has(.pop:not([hidden]),#finder.open) #streamTransport{display:none!important}
+#streamPanel,#streamTransport{position:absolute;background:linear-gradient(135deg,#0b2437f7,#091929f7);border-color:#a8e1f137;box-shadow:0 10px 40px #0015253d;user-select:text}
+#streamPanel{left:30px;top:96px;width:316px;padding:14px 15px;max-height:calc(100dvh - 196px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.streamHead,.stationHeader,.stationFoot,.streamMeta,.streamButtons{display:flex;align-items:center;gap:7px}
+.streamHead>span{display:flex;color:var(--accent)}
+.streamHead strong{font-size:17px;line-height:1.6;margin-right:auto}
+.streamHead button{height:26px;width:26px;color:#cde1ef;border-radius:7px}
+#streamRange{font-size:12px;line-height:1.65;color:#b9d7e8;margin:4px 0 10px}
+#courseMap{position:static;display:block;border:1px solid #bcecff26;width:100%;height:auto;border-radius:9px;background:#061727}
+#streamKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+#streamKeys button{font-size:12px;font-weight:500;height:29px;color:var(--pin);background:#a3d2ff0c;gap:5px;border-radius:7px;border:1px solid transparent}
+#streamKeys button:before{content:"";border-radius:50%;width:7px;height:7px;background:currentColor}
+#streamKeys button[data-type=tributary]:before{transform:rotate(45deg);border-radius:0}
+#streamKeys button:is([data-type=dam],[data-type=reservoir]):before{border-radius:1px}
+#streamKeys button:hover,#streamKeys button[aria-pressed=true]{border-color:var(--pin);background:#8aceea17}
+#streamPanel select,#riverSpeed{background:#102f43;border:1px solid #98dfff40;color:#f4fcff;cursor:pointer;border-radius:8px;font:inherit;font-size:13px;height:34px;max-width:100%}
+#streamStations{padding:0 8px;width:100%}
+.stationHeader{margin-top:15px;border-top:1px solid var(--line);padding-top:13px}
+#stationKind{color:var(--pin);font-size:12px;padding:2px 6px;border:1px solid currentColor;border-radius:6px}
+#stationName{font-size:17px;font-weight:600}
+#stationDetail{margin:7px 0 9px;font-size:13.5px;line-height:1.75;min-height:5.25em;color:#dcebf3}
+.stationFoot{justify-content:space-between;font-size:12px}
+.stationFoot a{color:#a1cce1;text-decoration:none}
+.stationFoot button{border-radius:7px;padding:6px 10px;color:var(--accent);background:#7af4dc16}
+.stationFoot button:hover{background:#68c5b833}
+#streamTransport{bottom:101px;left:calc(50% + 145px);transform:translateX(-50%);padding:12px 17px;width:min(582px,calc(100vw - 425px))}
+.streamMeta{font-size:13px;color:#96f9e4;justify-content:space-between}
+#streamSection{font-weight:600}
+#streamPercent{min-width:46px;font-variant-numeric:tabular-nums;text-align:right}
+#streamNext{color:#e1edf6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#riverProgress{display:block;width:100%;height:20px;cursor:pointer;accent-color:#70ecd8;margin:4px 0 5px;touch-action:none}
+.streamButtons{gap:5px;user-select:none}
+.streamButtons button{border-radius:9px;padding:0 9px;min-width:32px;height:34px;gap:4px;color:#def3ff;font-size:13px;white-space:nowrap}
+.streamButtons>span{flex:1}
+#riverReset{font-size:21px}
+#riverPlay{background:#8eead9;color:#0d2937;font-weight:650;min-width:74px}
+#riverPlay:hover{background:#b7fff0}
+.streamButtons button[aria-pressed=true]{background:#8dfde924;color:var(--accent)}
+#riverSpeed{padding:0 6px}
+@media(max-width:1100px),(max-height:710px){
+ #streamPanel{top:82px;left:16px;width:268px;padding:11px 12px;max-height:calc(100dvh - 182px)}
+ #streamRange{font-size:11.5px;margin-bottom:7px}
+ #streamKeys{margin:7px 0;gap:4px}
+ #streamKeys button{height:26px;font-size:11.5px;gap:3px}
+ #stationDetail{font-size:13px;line-height:1.55;min-height:0}
+ .stationHeader{margin-top:10px;padding-top:10px}
+ #streamTransport{width:min(540px,calc(100vw - 355px));left:calc(50% + 119px)}
+ #riverAttribution{bottom:1px;left:3px}
+}
+@media(max-width:965px){
+ #streamTransport{padding:9px 12px}
+ .streamButtons{gap:3px}
+ .streamButtons button{padding:0 6px;min-width:27px;font-size:12px}
+ #riverPlay{min-width:62px}
+ #riverSpeed{padding:0 3px}
+ body:has(#regionCredit:not([hidden])) #riverAttribution{bottom:22px}
+}
+@media(max-width:890px){
+ .streamButtons button{padding:0 3px;min-width:23px}
+ #riverDwell{font-size:11px}
+ #riverSpeed{width:50px}
+}
+@media(max-width:759px){
+ body:has(.pop:not([hidden]),#finder.open) #streamPanel{display:none}
+ .streaming #lower{bottom:24px}
+ .streaming .rail{bottom:auto;top:72px;transform:none;gap:6px}
+ .streaming .rail #north,.streaming .rail #splash,.streaming .rail #cloud{display:none}
+ #streamTransport{width:calc(100vw - 20px);left:50%;bottom:92px;padding:8px 9px}
+ #streamPanel{top:auto;bottom:197px;left:10px;width:calc(100vw - 20px);max-height:26dvh;padding:9px 11px}
+ #courseMap,#streamRange{display:none}
+ .streamHead strong{font-size:14px}
+ #streamKeys{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:4px 0 6px}
+ #streamKeys button{font-size:11px;height:27px;gap:2px;line-height:1.1}
+ #streamKeys button:before{display:none}
+ #streamPanel select{width:56%;height:28px;font-size:12px}
+ #streamPanel #mainRiver,#streamPanel #tributaryPick{width:100%}
+ .stationHeader{float:right;border:0;margin:0;padding:0;width:43%;height:28px;justify-content:flex-end}
+ #stationKind{display:none}
+ #stationName{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #stationDetail{font-size:12px;line-height:1.48;margin:5px 0}
+ .stationFoot button{padding:3px 8px}
+ #riverAttribution{font-size:9px}
+ .streamMeta{font-size:12px}
+ .streamButtons{gap:1px}
+ .streamButtons button{min-width:26px;padding:0 4px;font-size:12px}
+ #riverPlay{min-width:54px}
+ #riverSpeed{font-size:12px}
+ .streaming:has(#regionCredit:not([hidden])) #streamPanel{bottom:214px}
+ .streaming:has(#regionCredit:not([hidden])) #streamTransport{bottom:110px}
+}
+@media(max-width:405px){
+ #riverDwell{width:31px;line-height:1.15;white-space:normal;padding:0 2px}
+ #riverReset{font-size:17px;min-width:22px}
+ #riverPlay{min-width:48px}
+}
+@media(max-height:590px){
+ #streamPanel{top:63px;max-height:calc(100dvh - 145px)}
+ #streamTransport{bottom:76px}
+ #courseMap{display:none}
+}
+#geoPanel{position:absolute;top:92px;right:94px;width:310px;max-height:calc(100dvh - 202px);color:#ebf7ff;padding:14px 15px;background:linear-gradient(150deg,#102b3bf8,#091928f5);display:flex;flex-direction:column;box-shadow:0 10px 38px #07162538;user-select:text;z-index:1}
+.noUI #geoPanel,body:has(.pop:not([hidden]),#finder.open) #geoPanel{display:none}
+.geoTitle,#geoFocus,.geo-head,.geoShort{display:flex;align-items:center;gap:7px}
+.geoTitle strong{font-size:17px;margin-right:auto}
+.geoTitle button,#geoFocus button,.geoShort button{font-size:12px;color:var(--accent);border-radius:7px;padding:4px}
+#geoSwitches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px 0}
+#geoSwitches button{grid-column:span 2;white-space:nowrap}
+#geoSwitches button:nth-child(n+4){grid-column:span 3}
+#geoSwitches button{border-radius:8px;padding:7px 6px;font-size:12px;flex:1 0 auto;background:#c5edff0c;border:1px solid #b7d6ed26;color:#c3d6df;gap:5px}
+#geoSwitches button:before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:var(--key)}
+#geoSwitches button[aria-pressed=true],#geoSwitches button:hover{color:var(--key);border-color:var(--key);background:#9fe3ff15}
+#geoScope{flex:none;margin:0 0 8px}
+#geoModes,.geoPlaces{display:flex;gap:5px}
+#geoModes{padding:3px;background:#020e1a78;border-radius:9px}
+#geoModes button{flex:1;min-height:28px;font-size:12px;border-radius:7px;color:#b8cede}
+#geoModes button[aria-pressed=true]{color:#9bfff0;background:#315653}
+#geoModes button:hover{color:white}
+.geoPlaces{margin-top:7px}
+.geoPlaces select{border-radius:7px;background:#123248;border:1px solid #a4defc42;color:#f3fbff;font:inherit;font-size:12px;padding:5px 3px;min-width:0;width:44%;cursor:pointer;text-overflow:ellipsis}
+.geoPlaces select+select{width:56%}
+.geoPlaces select:disabled{opacity:.55}
+.geoSub{font-size:12px;color:#c5d5de;margin:6px 0 4px}
+#geoData .geoMissing{font-size:12px;color:#c3d1dc;line-height:1.7}
+#geoData .geo-head a{white-space:nowrap}
+#geoData .geo-examples a{overflow-wrap:anywhere}
+#geoPanel:has(#geoScope:not([hidden])){width:336px}
+#geoFocus strong{line-height:1.5}
+#geoFocus{padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+#geoFocus button{margin-left:auto}
+#geoBody{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#geoBody strong{font-weight:600}
+#geoBody small,#geoHint{color:#aec5d5;font-size:11px;line-height:1.55}
+#geoData section{padding:10px 0;font-size:13px;line-height:1.6;border-top:1px solid var(--line)}
+#geoData p{margin:4px 0 5px;color:#d8e8ef}
+#geoPanel a{color:#9cebdd;font-size:11px;text-decoration:none}
+#geoPanel a:hover{text-decoration:underline}
+.geo-head{justify-content:space-between;margin-bottom:6px}
+.geo-examples{display:flex;gap:3px 9px;flex-wrap:wrap;margin-bottom:6px}
+#geoPanel .geo-examples a{font-size:12px}
+#geoHint{padding-top:6px;border-top:1px solid var(--line)}
+.geo-legend{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:11.5px;margin:5px 0}
+.geo-legend span:before{content:"";display:inline-block;margin-right:4px;width:8px;height:8px;border-radius:2px;background:currentColor}
+.geo-row{display:grid;grid-template-columns:minmax(72px,auto) 1fr auto;align-items:center;gap:7px;min-height:21px;font-size:12px}
+.geo-row i{height:5px;border-radius:4px}
+.geo-row span:last-child{font-variant-numeric:tabular-nums;color:#c7dae5;font-size:11.5px}
+.geoShort{margin:6px 0 10px;justify-content:space-between}
+.geoShort #geoLink{color:#b4e9ff;text-align:left}
+#allOff{background:#84dbbf15;padding:6px 7px}
+#waterQuick{display:flex;gap:5px;margin:0 0 9px;align-items:center}
+#waterQuick button{width:auto;flex:1;height:34px;min-width:0;font-size:12px;border-radius:8px;border:1px solid #7bd8e54a;color:#a9f6eb;padding:4px;background:#44e6d618;justify-content:center;margin:0}
+#waterQuick button:hover{background:#5af8de30}
+#waterQuick button:last-child{flex:1.28}
+.routePickers{display:flex;gap:5px;margin:5px 0 9px}
+#streamPanel .routePickers select{flex:1 1 50%;min-width:0;padding-left:5px;font-size:12px;height:31px}
+#streamPanel #tributaryPick{flex-basis:60%;color:var(--accent)}
+#backToRiver{width:100%;border-radius:6px;color:var(--accent);padding:6px;font-size:12px;background:#71eae516;margin-bottom:7px}
+#streamPanel #startBranch{max-width:50%;line-height:1.3;padding:6px}
+#streamPanel .stationFoot{gap:3px;flex-wrap:wrap}
+#streamPanel .stationFoot a{font-size:11px}
+#streamPanel .streamHead strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.streaming #geoPanel{max-height:calc(100dvh - 314px)}
+@media(min-width:701px) and (max-width:1099px){.bar button,.near .bar button{padding:0 5px;font-size:12.5px;gap:4px}#geoPanel{width:275px;right:76px}}
+@media(max-width:850px),(max-height:645px){
+ #geoPanel,.streaming #geoPanel{max-height:calc(100dvh - 199px);top:72px;right:63px;width:min(310px,calc(100vw - 80px));padding:10px 12px}
+ #geoPanel:has(#geoScope:not([hidden])){width:min(315px,calc(100vw - 78px))}
+ #geoModes button{font-size:11px;min-height:23px}
+ #geoScope{margin-bottom:4px}
+ #geoSwitches{gap:4px;padding:6px 0}
+ #geoSwitches button{font-size:11px;padding:6px 2px;gap:2px}
+ .streaming:has(#geoPanel:not([hidden])) #streamPanel{display:none}
+ #geoData section{font-size:12px}
+}
+@media(max-width:760px){
+ .bar button,.near .bar button{min-width:clamp(29px,9.6vw,42px);font-size:11px;gap:2px;padding:0 2px}
+ #streamPanel{max-height:30dvh}
+ #streamPanel .routePickers{margin:4px 0}
+ #streamPanel .routePickers select{height:26px}
+ #streamPanel:has(#backToRiver:not([hidden])) #streamKeys{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #streamPanel #backToRiver{margin-bottom:4px;padding:4px}
+ #waterQuick button{font-size:11px}
+ #geoPanel,.streaming #geoPanel{max-height:61dvh}
+ .streaming #geoPanel{max-height:calc(100dvh - 282px)}
+ #geoHint{font-size:10.5px}
+}
+@media(max-width:760px) and (min-height:631px){
+ body:not(.streaming) #geoPanel:has(#geoScope:not([hidden])){width:calc(100vw - 24px);right:12px;top:auto;bottom:89px;max-height:46dvh}
+ body:has(#geoPanel:not([hidden]) #geoScope:not([hidden])) #status{display:none}
+ body:has(#geoPanel:not([hidden]) #geoScope:not([hidden])) .rail{top:76px;bottom:auto;transform:none;gap:5px}
+ #geoTitle strong{font-size:15px}
+ #geoFocus{padding:5px 0}
+ #geoModes button{min-height:23px}
+ #geoFocus small{font-size:10px}
+ #geoData section{padding-top:7px}
+}
+@media(max-height:600px){#geoPanel,.streaming #geoPanel{overflow-y:auto;max-height:calc(100dvh - 155px)}#geoBody{flex:none;overflow:visible}}
+@media(max-height:695px) and (min-width:760px){#courseMap{display:none}}
+#deepTime{--pad:clamp(24px,5.8vw,130px);position:fixed;inset:0;max-height:none;max-width:none;margin:0;border:0;border-radius:0;width:100%;height:100%;overflow:hidden;padding:0;user-select:none;background:radial-gradient(ellipse at 64% 42%,#0c263d 0%,#040d19 49%,#020710 97%);backdrop-filter:none;box-shadow:none;outline:none;opacity:1;transition:opacity .8s ease}
+#deepTime::backdrop{background:transparent}
+#deepTime.leaving{opacity:0;pointer-events:none}
+#eraGlobe{pointer-events:none}
+.eraHeader,.eraFoot,.eraStory{position:absolute;left:var(--pad);right:var(--pad)}
+.eraHeader{top:max(4.5vh,env(safe-area-inset-top),18px);display:flex;align-items:center;justify-content:space-between}
+.eraBrand,.eraBrand span,#eraSkip,.eraMeta,.eraScrub{display:flex;align-items:center}
+.eraBrand{gap:12px;font-size:19px;letter-spacing:.14em;font-weight:600;color:#eff9ff}
+.eraBrand svg{color:#8fead7}
+.eraBrand span{padding-left:20px;margin-left:6px;border-left:1px solid #91a9ba66;color:#b9cad8;font-size:14px;font-weight:400}
+#eraSkip,#eraPlay{border:1px solid #adccdd50;background:#08203360;border-radius:30px;color:#edf8ff}
+#eraSkip{height:41px;padding:0 18px;gap:12px;letter-spacing:.06em}
+#eraSkip:focus:not(:focus-visible){outline:none}
+#eraSkip:hover,#eraPlay:hover{background:#3e728c66;border-color:#98e8e4}
+.eraStory{right:auto;top:46%;transform:translateY(-50%);width:31%;text-shadow:0 2px 14px #0007}
+#eraTime{display:flex;align-items:center;gap:13px;color:#94ede0;letter-spacing:.095em;font-size:clamp(16px,1.48vw,28px);font-weight:500;font-variant-numeric:tabular-nums}
+#eraTime::before{content:'';width:27px;height:2px;background:currentColor}
+#eraTitle{font-size:clamp(28px,3.8vw,78px);letter-spacing:.045em;font-weight:600;line-height:1.22;margin:19px 0 21px;color:#f3fbff}
+#eraNote{margin:0;max-width:19em;min-height:3.6em;font-size:clamp(14px,1.12vw,22px);letter-spacing:.06em;color:#c3d5e4;text-wrap:pretty;line-height:1.8}
+.eraFoot{bottom:max(5.1vh,env(safe-area-inset-bottom),22px);text-shadow:0 1px 6px #0009}
+.eraMeta{justify-content:space-between;align-items:baseline;margin-bottom:7px;letter-spacing:.085em;font-size:13px}
+#eraPeriod{color:#a3ebe2;font-weight:550}
+#eraStatus{color:#99afc0;font-size:12px;letter-spacing:.05em}
+.eraScrub{gap:24px;align-items:flex-start}
+#eraPlay{width:46px;height:46px;flex-shrink:0}
+.eraTrack{flex:1;position:relative;padding-bottom:24px}
+#eraSeek{margin:0;appearance:none;display:block;height:36px;--part:0%;background:linear-gradient(90deg,#91e9d5 var(--part),#99becc55 var(--part)) center / calc(100% - 14px) 3px no-repeat}
+#eraSeek:focus-visible{outline:1px solid #9de7df6e;outline-offset:3px;border-radius:10px}
+@media(max-width:960px){#eraMarks button[data-age="60"]{display:none}}
+#eraSeek::-webkit-slider-thumb{appearance:none;border-radius:100%;height:14px;width:14px;background:#acf7e7;box-shadow:0 0 0 5px #90efd926,0 0 20px #75e8d880}
+#eraSeek::-moz-range-thumb{border:0;border-radius:100%;height:14px;width:14px;background:#acf7e7}
+#eraMarks{position:absolute;left:7px;right:7px;top:33px}
+#eraMarks button{position:absolute;height:30px;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.04em;transform:translateX(-50%);color:#b1c5d3}
+#eraMarks button:first-child{transform:none}
+#eraMarks button:last-child{transform:translateX(-100%)}
+#eraMarks button:hover{background:none;color:#adf8e9}
+#manual .startGuide{border-bottom:1px solid var(--line);padding:10px 0 16px;margin-bottom:18px}
+#manual .startGuide strong{color:#fff}
+#manual .startGuide p{margin:5px 0 9px}
+#manual .quickLinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#manual .quickLinks>*{font-size:13px;color:#9deddc;border-radius:8px;background:#1e3842;padding:7px 10px}
+#manual .quickLinks>*:hover{background:#2a4e59}
+#manual .sectionhead{position:sticky;top:-22px;z-index:2;background:#0e1929;padding:10px 0;margin-top:-8px}
+#manual{scroll-padding-top:48px}
+@media(min-width:1230px){.tools #info{width:auto;padding:0 13px;font-size:13px}}
+@media(max-width:1229px){#info span{display:none}}
+@media(max-aspect-ratio:11/10){
+ .eraStory{top:auto;bottom:20%;transform:none;right:var(--pad);width:auto;text-align:center}
+ #eraTime{justify-content:center;font-size:15px}
+ #eraTime:before{display:none}
+ #eraTitle{font-size:clamp(30px,6vw,45px);margin:8px auto}
+ #eraNote{margin:auto;min-height:3.2em;max-width:24em;line-height:1.6;font-size:14px}
+}
+@media(max-width:650px){
+ #deepTime{--pad:20px}.eraBrand{font-size:16px;gap:7px}.eraBrand svg{width:31px}.eraBrand span{display:none}
+ #eraSkip{padding:0 12px;height:36px;font-size:13px;gap:7px}.eraHeader{top:max(18px,env(safe-area-inset-top))}
+ .eraFoot{bottom:max(4vh,env(safe-area-inset-bottom),19px)}.eraScrub{gap:11px}#eraPlay{width:38px;height:38px}
+ #eraStatus,#eraMarks button{font-size:11px}#eraMarks button:nth-child(2),#eraMarks button:nth-child(4),#eraMarks button:nth-child(5){display:none}
+ .eraMeta{margin-bottom:2px}#eraNote{font-size:13px}.eraStory{bottom:max(19%,124px)}
+}
+@media(max-height:545px) and (min-aspect-ratio:11/10){
+ .eraHeader{top:10px}.eraFoot{bottom:11px}.eraMeta{margin:0}#eraTitle{font-size:clamp(20px,3.8vw,32px);margin:6px 0}#eraTime{font-size:13px}#eraNote{font-size:12px;line-height:1.6}
+ #eraMarks{top:25px}.eraTrack{padding-bottom:16px}#eraPlay{height:36px;width:36px}.eraStory{top:45%;bottom:auto;width:35%}
+}
+@media(max-height:640px) and (max-aspect-ratio:11/10){#eraNote{display:none}.eraStory{bottom:114px}}
+@media(prefers-reduced-motion:reduce){#deepTime{transition:none}}
+</style>
+</head>
+<body>
+<main id="view">
+  <canvas id="sky"></canvas><canvas id="earth"></canvas><canvas id="labels" role="img" aria-label="交互式世界地图，拖动旋转，滚轮缩放，右键拖动调整视角" tabindex="0"></canvas><canvas id="flowAnimation" aria-hidden="true"></canvas>
+</main>
+<header>
+ <div class="brand"><svg viewBox="0 0 44 44" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.55">
+  <g transform="rotate(24 22 22)"><circle cx="22" cy="22" r="16.5"/><ellipse cx="22" cy="22" rx="7.5" ry="16.5"/><path d="M7.6 14Q22 19 36.4 14M7.6 30Q22 25 36.4 30"/></g>
+  <path d="M7 19C-8 33 8 36 28 24C45 14 46 5 31 10" stroke-width="1.7"/><circle cx="34" cy="20" r="2.7" fill="currentColor" stroke="none"/></svg>
+  <div>地球漫游<small>EARTH EXPLORER</small></div></div>
+ <nav class="glass" aria-label="地图视图"><button id="globe" aria-pressed="true" data-ic="globe">立体地球</button><button id="flat" aria-pressed="false" data-ic="map">世界全图</button><button id="mountains" aria-pressed="false" data-ic="terrain">山地近观</button></nav>
+ <div class="tools">
+  <div id="finder">
+  <div class="glass field"><button id="find" data-ic="search" title="搜索地点或企业"></button><input id="query" type="search" maxlength="64" placeholder="搜地点、企业或行业" autocomplete="off" aria-label="搜索地名或企业"><kbd>/</kbd></div>
+  <section id="results" class="glass pop" hidden></section></div>
+  <button data-ic="expand" title="全屏浏览" id="expand" class="glass square"></button>
+  <button data-ic="info" title="漫游指南 · 重播片头与操作说明" id="info" class="glass square"><span>漫游指南</span></button>
+ </div>
+</header>
+<aside id="biz" class="glass" hidden aria-label="全球产业与企业总部">
+ <div class="biz-head"><span data-ic="city"></span><strong>全球产业</strong><span id="bizTotal"></span><button id="bizRiver" title="长江 · 从源区到东海">水流导览</button>
+   <button id="bizFold" aria-expanded="true" title="收起或展开产业面板">−</button>
+   <button id="bizClose" data-ic="close" title="关闭产业图层"></button>
+ </div>
+ <section id="bizBrowser">
+  <div class="biz-scope"><button data-scope="all">全部企业</button><button data-scope="local">区域科技</button><button data-scope="share">有份额数据</button></div>
+  <div class="biz-filters">
+    <select id="bizSector" aria-label="选择产业"></select>
+    <select id="bizCountry" aria-label="选择总部国家或地区"></select>
+  </div>
+  <div class="biz-input"><span data-ic="search"></span><input id="bizQuery" placeholder="企业、品牌、城市或服务市场" aria-label="筛选企业、城市或服务市场" autocomplete="off" maxlength="64"><button id="bizClear" title="清除所有筛选">重置</button></div>
+  <div id="bizQuick"></div>
+  <div class="biz-summary"><span id="bizLabel" aria-live="polite"></span><button id="bizFit">查看分布</button></div>
+  <div id="bizGroup" hidden><span></span><button id="bizUngroup">返回全部</button></div>
+  <div id="bizList"></div>
+ </section>
+ <section id="bizDetail" hidden></section>
+ <div class="biz-foot"><span id="bizHelp">点数字放大</span><button id="bizNotes">数据说明</button><a href="#industry-map" target="_blank" rel="noopener" title="新窗口打开平面产业地图">独立全图 ↗</a></div>
+</aside>
+<aside id="highControls">
+ <div class="mountain-place glass">
+   <select id="site" aria-label="前往离线山区"><option value="" disabled>当前区域</option></select>
+   <button id="source" title="高程数据来源，载入失败时可重试">地形载入中</button>
+ </div>
+ <div class="look glass"><button id="above">俯视</button><button id="oblique">斜视</button><button id="side">侧视</button><button id="profile" aria-pressed="false" title="沿画面水平方向观察地形高差">剖面</button></div>
+</aside>
+<aside id="shapeTools">
+ <button id="shape" class="glass" aria-expanded="false">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><ellipse cx="12" cy="12" rx="10" ry="7.1"/><ellipse cx="12" cy="12" rx="4.5" ry="7.1"/><path d="M2 12h20"/></svg>
+  <span>椭球形状</span><small id="scaleText">真实比例</small>
+  <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" fill="none"><path d="M3 6l5 5 5-5" stroke-width="1.6"/></svg>
+ </button>
+ <section id="shapePanel" class="glass pop" hidden>
+   <div class="sectionhead">WGS 84 参考椭球<button class="close" title="关闭" data-ic="close"></button></div>
+   <div class="dim"><span>赤道半径</span>6,378.137 km</div>
+   <div class="dim"><span>极半径</span>6,356.752 km</div>
+   <p>两者相差 21.385 公里。沿赤道观察，金色虚线标出与赤道等半径的圆。</p>
+   <div class="fieldrow"><label for="flatten">扁率放大</label><output id="flatValue"></output></div>
+   <input id="flatten" type="range" min="1" max="60" value="1" step="1">
+   <div class="fieldrow"><label for="undulate">大地水准面起伏</label><output id="geoidValue"></output></div>
+   <input id="undulate" type="range" min="0" max="4000" step="10" value="0">
+   <p id="geoidText">大地水准面近似全球平均海平面，随重力场变化。放大后可观察这些细小起伏。</p>
+   <div class="fieldrow"><label for="guide">显示参考圆</label><input id="guide" type="checkbox"></div>
+   <div class="pair"><button id="equator">从赤道看</button><button id="demoShape">放大扁率</button></div>
+   <button id="restore" class="restore">恢复真实比例</button>
+ </section>
+</aside>
+<div class="rail">
+ <button class="glass" id="north" title="朝北俯视">
+  <svg viewBox="0 0 56 56" width="54" height="54">
+  <g id="needle"><text x="28" y="12.5" fill="currentColor" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle">N</text>
+  <path d="M28 16L33 31L28 29L23 31Z" fill="#ff886f"/><path d="M28 46L33 31L28 33L23 31Z" fill="#c5d8e3"/>
+  <path d="M7 30h4m34 0h4" stroke="#97abb9" stroke-width="1.3"/></g></svg>
+ </button>
+ <div class="glass zoom"><button id="plus" title="放大" data-ic="plus"></button><output id="zoomFactor">1×</output><button id="minus" title="缩小" data-ic="minus"></button></div>
+ <button class="glass square" id="reset" title="恢复初始视角与比例" data-ic="home"></button>
+</div>
+<section id="sectionChart" hidden class="glass">
+  <div><b>地形剖面</b><span id="lineHeight"></span><span id="lineDelta"></span><button id="closeChart" title="关闭剖面" data-ic="close"></button></div>
+  <canvas id="profileCanvas" aria-label="穿过观察目标的横向高程曲线，横轴为距离，纵轴为海拔"></canvas>
+</section>
+<aside class="glass" id="selectedCountry" hidden><span id="selectedSwatch"></span><b id="selectedName"></b><select id="partsList" aria-label="查看该国家或地区的其他部分"></select><button id="clearPick" data-ic="close" title="取消高亮"></button></aside>
+<div id="status">
+  <div id="countryReadout" hidden></div>
+  <div id="readout"><span id="height">地表</span><small id="subject">视野中心</small></div>
+  <div id="location"></div><div class="nearOnly" id="rangeInfo"></div>
+</div>
+<aside id="voyage" class="glass story" hidden>
+  <div class="storyTitle"><span data-ic="ship"></span>世界主要航线<button id="routeInfo" title="航线说明和资料" data-ic="info"></button><button class="endStory" title="关闭航线" data-ic="close"></button></div>
+  <select id="routePick" aria-label="选择世界航线"></select>
+  <div class="waterTabs"><button id="fullRoute" data-ic="globe">全程</button><button id="followShip" data-ic="track">跟船</button><button id="canalTour">看苏伊士</button></div>
+  <div class="voyStats"><strong id="shipFrom"></strong><span id="shipDistance"></span></div>
+  <input id="progressShip" type="range" min="0" max="10000" value="0" aria-label="拖动船只沿航线前进或后退">
+  <div class="player"><button id="prevStop" title="上一航点" data-ic="prev"></button><button id="playShip"></button><button id="nextStop" title="下一航点" data-ic="next"></button><button id="speedShip" title="切换演示速度">1×</button></div>
+  <p id="shipNote"></p><button id="showStops" aria-expanded="true"></button>
+  <div id="stops"></div>
+  <div class="seaFine"><span>示意航迹 · 非实时船位</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a></div>
+</aside>
+<aside id="historyPanel" class="glass story" hidden>
+  <div class="storyTitle"><span data-ic="book"></span>地区与冲突背景<button id="regionView">看全区</button><button class="endStory" data-ic="close" title="关闭地区背景"></button></div>
+  <select id="regionPick" aria-label="选择地区事件"></select>
+  <div id="factorTabs"></div>
+  <article id="caseBody"><p id="caseGuide"></p><small id="caseTime"></small><h2 id="caseTitle"></h2><p id="caseIntro"></p><div id="caseFactors"></div>
+  <details id="caseRefs"><summary>资料来源</summary><div></div></details></article>
+  <div class="caseFoot"><button id="casePrev" title="上一地区" data-ic="prev"></button><span id="caseCount"></span><button id="caseNext" title="下一地区" data-ic="next"></button><button id="goOil" data-ic="ship">看石油航线</button></div>
+</aside>
+<aside id="controlLegend" class="glass" hidden aria-label="南海实际控制图例">
+ <div class="controlHeading"><button id="foldControl" aria-expanded="true" aria-controls="controlBody" title="收起或展开图例">南海实际控制</button><button id="seaHome" title="取消筛选并返回南海">全览</button><button id="closeControl" title="关闭南海实际控制图层" data-ic="close"></button></div>
+ <div id="controlBody">
+  <div id="controlKeys" role="group" aria-label="按驻守或管控方筛选"></div>
+  <select id="controlSites" aria-label="选择岛礁查看详情"></select>
+  <div class="controlInfo">点颜色筛选，点位不代表主权或海域界线。<br>2026 年 12 月 29 日整理 · 非实时</div>
+ </div>
+</aside>
+<div id="regionCredit" hidden>
+ <span hidden>EOxCloudless <a href="https://cloudless.eox.at" target="_blank" rel="noopener">https://cloudless.eox.at</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2025)</span>
+ <span hidden><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+</div>
+<div id="riverAttribution" hidden>河道 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a> · <button id="riverData">数据与来源</button></div>
+<aside id="streamPanel" class="glass" hidden aria-label="沿河导览">
+ <div class="streamHead"><span data-ic="wave"></span><strong id="streamName"></strong><button id="streamBiz" hidden title="回到之前的企业筛选与详情">返回产业</button><button id="streamInfo" data-ic="info" title="流向与资料来源"></button><button id="streamExit" data-ic="close" title="结束沿河导览"></button></div>
+ <div id="streamRange"></div>
+ <div class="routePickers"><select id="mainRiver" aria-label="选择干流"></select><select id="tributaryPick" aria-label="选择支流并从上游播放"></select></div>
+ <button id="backToRiver" hidden></button>
+ <canvas id="courseMap" width="572" height="178" aria-label="河流全程和当前位置"></canvas>
+ <div id="streamKeys" role="group" aria-label="筛选沿河地点"></div>
+ <select id="streamStations" aria-label="跳到沿河地点"></select>
+ <div class="stationHeader"><span id="stationKind"></span><b id="stationName"></b></div>
+ <p id="stationDetail"></p>
+ <div class="stationFoot"><a id="stationRef" target="_blank" rel="noopener noreferrer">资料来源 ↗</a><button id="startBranch" hidden>顺支流走</button><button id="locateStation">放大这里</button></div>
+</aside>
+<section class="glass" id="streamTransport" hidden aria-label="水流播放控制">
+ <div class="streamMeta"><span id="streamSection"></span><span id="streamNext"></span><span id="streamPercent"></span></div>
+ <input type="range" id="riverProgress" min="0" max="10000" value="0" aria-label="河流播放进度">
+ <div class="streamButtons">
+  <button id="riverReset" title="回到起点" aria-label="回到起点">↺</button>
+  <button id="riverPrev" data-ic="prev" title="上一处"></button>
+  <button id="riverPlay" aria-label="播放"></button>
+  <button id="riverNext" data-ic="next" title="下一处"></button>
+  <select id="riverSpeed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+  <span></span><button id="riverDwell" aria-label="逐站停留" aria-pressed="false" title="每到一处筛选的地点停留约 4 秒，随后继续">逐站停留</button><button id="riverAll">全程</button><button id="riverFollow">跟随水流</button>
+ </div>
+</section>
+<dialog id="streamNotes"><div class="sectionhead">河流导览说明<button id="closeStreamNotes" title="关闭" data-ic="close"></button></div>
+ <p>亮色水纹和箭头沿河道向下游移动。圆环标记当前进度。打开「逐站停留」，每到一处筛选出的地点就停留约 4 秒，便于阅读介绍。播放速度用于演示，不对应实际流速、行程或实时水情。河口、分汊和湖区只取一条代表性路径，局部经过概化。</p>
+ <p>可拖动进度条，也可点击地名暂停并跳转。点击「全程」对照河道全貌，点击「跟随水流」继续跟踪。用下拉框切换干流，选择支流即可从图示上游播放到汇合处，再沿干流继续。支流源区的精确位置可能在图示起点之外。支流工程单独列在地点列表下方，点击可查看项目实际位置。沿江城市标在城区附近，汇流点标在河口附近，库区和水电站分别标记。</p>
+ <p id="riverNotes"></p><div id="riverRefs"></div>
+ <p>全球水系采用 <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/" target="_blank" rel="noopener">Natural Earth</a>。长江干流和部分支流线段使用的数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。<a id="riverDownload" download="干流与支流-ODbL.geojson">下载河道数据</a></p>
+</dialog>
+<aside id="hydroCard" class="glass" hidden aria-label="河湖资料">
+ <div class="spotHead"><button id="backHydro" title="打开水文专题">主要的水文特征 ›</button><button id="closeHydro" data-ic="close" title="关闭河湖资料"></button></div>
+ <div class="waterTitle"><h2 id="hydroName"></h2><span id="hydroKind"></span></div>
+ <div id="hydroEn" lang="en"></div>
+ <div class="waterMap"><canvas id="hydroThumb" width="540" height="184"></canvas><span id="waterScale"></span></div>
+ <div id="waterStops" role="group" aria-label="切换河湖视角"></div>
+ <button id="startCurrent" hidden><span data-ic="play"></span><b>跟着水流走</b><small id="riverCount"></small></button>
+ <strong id="hydroFlow"></strong>
+ <p id="hydroDesc"></p>
+ <div class="spotFoot"><a id="hydroSource" target="_blank" rel="noopener noreferrer">资料来源 ↗</a><span></span><button id="prevHydro" data-ic="prev" title="上一处"></button><small id="hydroIndex"></small><button id="nextHydro" data-ic="next" title="下一处"></button></div>
+</aside>
+<aside id="spotCard" hidden class="glass" aria-label="地标资料">
+ <div class="spotHead"><span id="spotType"></span><button id="spotTopic" title="浏览同专题地标"></button><button id="closeSpot" data-ic="close" title="关闭地标资料"></button></div>
+ <h2 id="spotName"></h2><div id="spotEn" lang="en"></div>
+ <section id="controlDetail" hidden>
+  <div id="controlBadge"><b id="controlActor"></b><span id="controlStatus"></span></div>
+  <p id="controlText"></p>
+  <div id="controlRefs"></div>
+ </section>
+ <p id="spotDesc"></p>
+ <div id="eastNote" hidden>
+  <div id="eastTabs" role="group" aria-label="钓鱼岛及其附属岛屿"></div>
+  <button class="globeOnly" id="eastZoom">放大看海岸线</button>
+  <span>按<a href="https://www.fmprc.gov.cn/diaoyudao/chn/zrhj/201510/t20151009_8520998.htm" target="_blank" rel="noopener">中国公布的地名与坐标</a>标注。岛屿归属有争议，分组不表示实际控制。</span>
+  <div>海岸线 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+ </div>
+ <div id="islandNote" hidden>
+  <div id="controlCaveat">金色线段表示中国的主张，点位颜色只表示公开资料记录的管控情况。</div>
+  <button id="controlToggle" aria-pressed="false"><i class="controlKey"></i><span>查看南海实际控制</span></button>
+  <div id="islandTabs" role="group" aria-label="南海诸岛"></div>
+  <span id="claimNote">金色线段与岛礁按<a href="https://www.mfa.gov.cn/web/wjb_673085/zzjg_673183/bjhysws_674671/bhzcyfllc/201607/t20160712_338577.shtml" target="_blank" rel="noopener">中国政府的主张</a>标注。部分归属有争议，标记不代表实际控制或海域边界。</span>
+ </div>
+ <button id="moreContext" hidden></button>
+ <div class="spotFoot"><a id="spotLink" target="_blank" rel="noopener noreferrer">查看来源 ↗</a><span></span><button id="prevSpot" title="上一处" data-ic="prev"></button><small id="spotIndex"></small><button id="nextSpot" title="下一处" data-ic="next"></button></div>
+</aside>
+<aside id="geoPanel" class="glass" hidden>
+ <div class="geoTitle"><strong>自然与人文</strong><button id="geoReset">清空</button><button id="geoClose" data-ic="close" title="收起面板"></button></div>
+ <div id="geoSwitches"></div>
+ <div id="geoScope" hidden>
+  <div id="geoModes" role="group" aria-label="资料范围"><button data-scope="auto" title="放大后显示地区资料">自动切换</button><button data-scope="local">省州详情</button><button data-scope="country">全国概览</button></div>
+  <div class="geoPlaces"><select id="geoCountry" aria-label="选择国家或地区"><option value="" disabled>选择国家或地区</option></select><select id="geoProvince" aria-label="选择省、州或邦"><option value="">选择省、州或邦</option></select></div>
+ </div>
+ <div id="geoFocus"></div><div id="geoBody"><div id="geoData"></div></div>
+ <div id="geoHint">勾选图层，点击地图看当地资料。</div>
+</aside>
+<div id="lower">
+ <div id="note" role="status"></div>
+ <div class="glass bar">
+  <button id="explore" data-ic="pin" aria-expanded="false">探索</button><button id="topics" data-ic="book" aria-expanded="false">专题</button><button id="routes" data-ic="ship" aria-pressed="false">航线</button><i></i>
+  <button id="geography" data-ic="globe" aria-expanded="false" title="温度带、季风、作物、宗教与文化">地理</button>
+  <button id="industry" data-ic="city" aria-pressed="false" title="全球产业与企业总部">产业</button>
+  <button id="orbit" class="nearOnly" data-ic="rotate" aria-pressed="false">环绕</button>
+  <button id="names" data-ic="tag" aria-pressed="false">地名</button>
+  <button id="cloud" data-ic="cloud" aria-pressed="false">云层</button>
+  <button id="settings" data-ic="layers" title="地形与图层选项" aria-expanded="false">图层</button>
+  <i></i><button id="outward" class="nearOnly" data-ic="globe">返回全球</button>
+  <button id="splash" data-ic="wave">造浪</button>
+  <button id="spin" data-ic="rotate" aria-pressed="false">自转</button>
+ </div>
+ <section id="topicsPanel" class="glass pop" hidden>
+   <div class="sectionhead">世界专题 <small id="spotCount"></small><button id="resetFilter" hidden>清除筛选</button><button class="close" title="关闭" data-ic="close"></button></div>
+   <button id="openIndustry" class="featureLink">全球产业地图<span>行业 · 区域科技 · 总部 ›</span></button>
+   <button id="openHydro" class="featureLink">主要的水文特征<span>水流导览 · 河湖 ›</span></button>
+   <button id="history" class="featureLink">人文 · 地区与冲突背景<span>宗教 · 经济 · 军事 ›</span></button>
+   <select id="topicArea" aria-label="选择专题"><option value="">全部专题</option></select>
+   <div id="topicKinds" aria-label="按地标类别筛选"></div>
+   <div id="topicList"></div>
+ </section>
+ <section id="hydroBrowser" class="glass pop" hidden>
+   <div class="sectionhead"><button id="backTopics" title="返回世界专题">‹</button>主要的水文特征<small id="hydroCount"></small><button data-ic="close" title="关闭" class="close"></button></div>
+   <div id="waterQuick"><button id="yangtzeTour"><span data-ic="wave"></span>长江</button><button data-river="黄河">黄河</button><button data-river="恒河">恒河</button><button data-river="亚马孙河">亚马孙河</button></div>
+   <div class="waterFilters">
+    <div id="waterKinds"><button data-kind="">全部</button><button data-kind="river">河流</button><button data-kind="lake">湖泊</button></div>
+    <select id="waterArea" aria-label="按大洲筛选"><option value="">全球</option></select>
+   </div>
+   <input type="text" id="waterFilter" placeholder="搜索专题中的河流、湖泊或水文特征" aria-label="检索水文专题">
+   <div id="waterList"></div>
+ </section>
+ <section id="options" class="glass pop" hidden>
+  <div class="sectionhead"><span id="settingsTitle">地形与图层</span><button data-ic="close" title="关闭" class="close"></button></div>
+  <div class="geoShort"><button id="geoLink">温度带 · 季风 · 作物 · 宗教 · 文化 ›</button><button id="allOff">全部关闭</button></div>
+  <div class="fieldrow"><label for="routeLayer">世界主要航线</label><input type="checkbox" id="routeLayer"></div>
+  <div class="fieldrow"><label for="industryLayer">产业与企业总部</label><input type="checkbox" id="industryLayer"></div>
+  <div class="fieldrow"><label for="hydrology">河流与湖泊</label><input type="checkbox" id="hydrology"></div>
+  <div class="fieldrow"><label for="riverMotion">河流动效与流向箭头</label><input id="riverMotion" type="checkbox"></div>
+  <div class="fieldrow"><label for="mountainNames">山脉与山峰标注</label><input type="checkbox" id="mountainNames"></div>
+  <div class="fieldrow"><label for="detailOnline">联网加载卫星影像与区域细节</label><input type="checkbox" id="detailOnline"></div>
+  <div class="seaCaption" id="regionStatus"></div>
+  <div class="fieldrow"><label for="borders">国境线</label><input type="checkbox" id="borders"></div>
+  <div id="boundaryKey" hidden><span>陆地国界</span><span>争议或未定</span><span>海岸线</span></div>
+  <div class="fieldrow"><label for="seaDashes"><i class="dashKey"></i>南海九段线与东海线段</label><input type="checkbox" id="seaDashes"></div>
+  <div class="seaCaption">按中国地图示意，非已划定的海域边界。</div>
+  <div class="fieldrow"><label for="seaControl"><i class="controlKey"></i>南海实际控制</label><input type="checkbox" id="seaControl"></div>
+  <div class="seaCaption">按驻守和管控情况标注岛礁，点选看详情。</div>
+  <div class="fieldrow"><label for="political">国家与地区分色</label><input type="checkbox" id="political"></div>
+  <div id="colorSettings" hidden><label for="tint">分色浓度</label><input type="range" id="tint" min="10" max="100" step="5" value="70"><output id="tintText">70%</output></div>
+  <div class="fieldrow"><label for="partNames">港澳、飞地和岛屿标国名</label><input type="checkbox" id="partNames"></div>
+  <p class="mapTip">开启国境线或分色后，点陆地可高亮轮廓。分色浓度可调。</p>
+  <div class="fieldrow"><label for="landmarks">专题地标</label><input type="checkbox" id="landmarks"></div>
+  <button id="chooseKind">浏览与筛选地标 <span>›</span></button>
+  <div class="fieldrow globeOnly farOnly"><label for="relief">地形高度</label><output id="mag"></output></div>
+  <input id="relief" class="globeOnly farOnly" type="range" min="1" max="55" step="1" value="1">
+  <div class="fieldrow globeOnly"><label for="tilt">视角倾斜</label><output id="angle"></output></div>
+  <input id="tilt" class="globeOnly" type="range" min="0" max="72" step="1" value="0">
+  <div class="nearOnly">
+  <div class="fieldrow"><label for="magLocal">地形高度</label><output id="gainText"></output></div>
+  <input id="magLocal" type="range" min="1" max="3" step=".1" value="1">
+  <div class="fieldrow"><label for="azimuth">观察方向</label><output id="bearingText"></output></div>
+  <input id="azimuth" type="range" min="-180" max="180" step="1" value="0">
+  <div class="fieldrow"><label for="illumination">光照方向</label><output id="sunText"></output></div>
+  <input id="illumination" type="range" min="0" max="360" step="1" value="220">
+  <div class="fieldrow" id="photoRow"><label for="aerial">卫星影像</label><input type="checkbox" id="aerial"></div>
+  <div class="fieldrow"><label for="contours">等高线</label><input type="checkbox" id="contours"></div>
+  </div>
+  <div class="fieldrow farOnly"><label for="water">海面波动</label><output id="strength"></output></div>
+  <input id="water" class="farOnly" type="range" min="0" max="150" step="5" value="0">
+  <div class="fieldrow farOnly"><label for="depth">露出海底</label><input type="checkbox" id="depth"></div>
+  <div class="fieldrow"><label for="grid">经纬网</label><input type="checkbox" id="grid"></div>
+  <div class="fieldrow"><label for="remote">联网加载区域高程</label><input type="checkbox" id="remote"></div>
+  <div class="pair globeOnly farOnly"><button id="trueSize">真实比例</button><button id="tilted">斜看山脉</button></div>
+ </section>
+ <section id="trips" class="glass pop" hidden>
+   <div class="sectionhead">探索地球<button data-ic="close" title="关闭" class="close"></button></div><div id="triplist"></div>
+ </section>
+</div>
+<div id="hint"><span id="helpText">拖动旋转　滚轮缩放　右键倾斜</span></div>
+<dialog id="sailingNotes"><div class="sectionhead">航线与数据<button class="close" data-ic="close" title="关闭"></button></div><div id="routeNotes"></div></dialog>
+<dialog id="manual">
+ <div class="sectionhead">漫游指南<button data-ic="close" title="关闭" class="close"></button></div>
+ <div class="startGuide">
+  <p><strong>先转动地球。</strong> 拖动旋转，滚轮或双指缩放，双击拉近。按住右键上下拖动，或用双指同向上下滑动，就能从侧面看山脊。点指北针回到朝北俯视。</p>
+  <p><strong>沿途看看。</strong> 从「专题」进入水文，选一条河跟随水流。点「航线」看船经过哪些港口和海峡。用顶部搜索框查地名或企业。</p>
+  <p><strong>比较不同地区。</strong> 点「地理」查看气候、经济作物、宗教和文化，放大后可切换省或州。点「产业」按行业筛选企业。点「地名」显示标注，在「图层」中打开政区或调整海浪。</p>
+  <div class="quickLinks"><button id="eraReplay">▶ 重播大陆漂移</button><a target="_blank" rel="noopener" href="#everest">侧看珠峰</a><a target="_blank" rel="noopener" href="#yangtze-flow">沿长江走</a><a target="_blank" rel="noopener" href="#industry-map">全球产业</a></div>
+ </div>
+ <details><summary>片头年代与数据来源</summary>
+ <p>时间轴从约 5.35 亿年前的寒武纪开始。在时间轴上拖动或点年代可停在任意时期，点播放键继续，按 Esc 返回地图。普通入口每个标签页会话自动播放一次。开启系统的减少动态效果选项后，仍可手动重播。</p>
+ <p>依据 A. T. Kocsis 和 C. R. Scotese 的 <a href="https://doi.org/10.5281/zenodo.7994000" target="_blank" rel="noopener">PaleoMAP PaleoCoastlines v7.3</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）制作。将 81 期海岸线转成栅格，按各期间的年代差做连续插值。海岸线变化也受海平面影响，画面中的缓动、地表纹理和颜色是示意，不能用来推算精确的板块运动轨迹、海拔或植被。<a href="https://doi.org/10.1016/j.earscirev.2020.103463" target="_blank" rel="noopener">查看原研究</a></p></details>
+ <p id="bizSources"><b>全球产业地图</b>　点「产业」开启，按行业和总部地区筛选，或搜索企业、产品、城市和部分服务市场。点数字展开企业，点名称查看详情。「区域科技」选取面向当地或区域市场的科技企业。「有份额数据」只展示有百分比来源的样本。不同地区的交易额、订阅数和引荐流量各有统计范围，不宜直接排名。注册用户和活跃用户单独展示。</p>
+ <p>圆点数字统计收录的企业条目，集团及其子公司可单列。总部城市使用城市代表点，运营城市指当地业务中心。总部附近、办公区域、园区及企业参考点均为近似坐标。位置不代表实际营业范围或注册地，名录和市场数据为静态样本，可能有变动。</p>
+ <p>基础名录取自 <a href="https://github.com/BertGonzalezOlmos/forbes-2026-business-analysis-sql" target="_blank" rel="noopener">Global 2000 2026 社区整理版</a>，另补充代表企业、品牌、中文简称和行业标签。城市坐标整理自 <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames cities5000</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，经筛选、转写与修订）。部分译名与地点参考 <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>（CC0）。各项市场指标的统计时间、地区和原文链接见企业详情。外部链接需要联网。</p>
+ <p>拖动地球或用方向键移动，滚轮或双指捏合缩放。双击一处可拉近，单击海面可激起涟漪。试试快速左右拖动后松手。</p>
+ <p>右键上下拖动可倾斜，左右拖动可环视。点击指北针回到朝北俯视。用下方的「探索」直接飞往山地和深海。</p>
+ <p>选择「航线」查看代表性海运路线。全程显示航点，跟船时镜头随船移动。点列表、地图上的航点或拖动进度条可以定位。海港标记代表港区，标为途经的地点不表示船舶靠港。演示进度按路线长度分配，不表示真实航速、船期或可通行状态。</p>
+ <p>「专题」内的「地区与冲突背景」按政治与历史、军事与安全、资源与经济、宗教与社群梳理各地不同事件。年份指选取的历史片段。地点为背景介绍的示意位置，不表示战场或控制区。</p>
+ <p>运河采用加宽显示，航道和航标参考 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a>，运河坐标按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。<a id="canalData" download="canals.json">下载运河数据</a>。湖区参考 <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/" target="_blank" rel="noopener">Natural Earth 湖泊数据</a>。不能用于导航。</p>
+ <p>在「图层」中切换国境线和专题地标。选择「南海实际控制」可按驻守或管控方筛选点位。按图例颜色查看不同管理方，菱形表示船上驻守、通行管控或未确认固定驻守等特殊情况。点岛礁名查看说明和资料链接，点「全览」返回南海。图层按公开资料整理，金色线段和政区填色独立显示。深色描边的米白实线标示陆地国界，橙红虚线标示数据中标记为争议、未定或控制线的地段，浅蓝细线沿海岸闭合。<a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/" target="_blank" rel="noopener">Natural Earth 国家与地区多边形</a>用于分色。此版中香港、澳门、台湾岛与中国大陆同色，点选时一起高亮。南海诸岛按中国政府的主张归组。部分岛礁存在主权争议，归组不表示实际控制。小岛和水下礁体用点位标注。部分海外属地按底图单列。相邻地区尽量使用不同颜色，远处可以重复。点陆地高亮同一单元，顶部可跳到飞地和岛屿。周边的浅色光晕仅供识别。选择「港澳、飞地和岛屿标国名」后，放大可见更多分离地区的标注。底图取自 <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-boundary-lines/" target="_blank" rel="noopener">Natural Earth 1:1000 万陆地界线</a>和<a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/" target="_blank" rel="noopener">海岸数据</a>。界线为静态地理参考，未绘制领海界、专属经济区或实时战线。部分争议地段可能未单列，放大后仍有位置误差。</p>
+ <p>中国陆界参照<a href="https://www.fmprc.gov.cn/ziliao_674904/zgdt/202607/t20260722_11989560.shtml" target="_blank" rel="noopener">外交部公布的中国地图</a>核对，采用 Natural Earth 的中国视角数据。金色短线显示南海九段线和台湾岛以东的独立线段，表达中国的主张。线位为概化示意，不代表勘定海界或实际控制。本工具仅供地理浏览，并非官方标准地图。</p>
+ <p>钓鱼岛及其附属岛屿的八处海岸轮廓来自 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。小岛图标与文字在放大后逐步展开，极小岛屿和水下暗沙采用点位标注。飞屿与飞仔岛的公布坐标取整后相同，飞屿标点采用实际岸线内的地名位置。</p>
+ <p>从「专题」按地区或类别选地点。点地图上的彩色地标可查看介绍和资料来源，左右箭头沿列表浏览。区域、历史事件和港口采用代表点，说明中的年份对应所引资料。示意点不代表陆地的实际大小。关闭「地名」仍可单独查看专题地标。</p>
+ <p>选择「山地近观」直接侧看珠峰。用左上角的下拉菜单切换山地，或在地球任意位置持续放大到区域视图。左键拖动平移，右键上下拖动调整倾角，左右拖动绕着目标转动。双击可对准一处放大。镜头靠近山坡时会自动抬高，避免进入地下。</p>
+ <p>选择「剖面」可沿画面中心的金色横线采样。在图中移动指针即可查看局部海拔，纵轴自动缩放，显示原始网格的高差。网格会平滑狭窄的山脊和谷底，剖面估算值与峰顶实测高程会有差异。按住 Shift 加方向键也能调整视角。触屏上双指同向上下滑动调整倾角，双指旋转可改变方向。</p>
+ <p>五处离线近景使用约 30 米的地表高程网格，外围约 185 米。近景结合卫星影像与地貌着色，阴影根据附近地形计算。影像拍摄时的部分积雪和阴影仍会保留。局部按 WGS 84 经纬度换算为东、北向距离，并近似修正地球曲率。近景默认按真实高差显示，全球视图的扁率与起伏演示不作用于近景。</p>
+ <p>山峰和山脉标注综合 <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已筛选和整理中文名）、<a href="https://github.com/open-peaks/data" target="_blank" rel="noopener">Open Peaks</a>（CC0）与 Natural Earth。山脉名放在代表位置。山峰参考海拔与地形网格的采样高度可能不同。缺少中文名时沿用当地名称或英文。</p>
+ <p>初次打开只显示自然地球。点「地理」可分别开启五带、气候与季风、经济作物、宗教构成和语言与文化。点地图固定查询位置，点「跟随视野」恢复自动更新。打开经济作物、宗教构成或语言与文化后，放大地图自动切至省州，可在地图上点选，也可用下拉框直接选择国家和省、州、邦。切回「全国概览」即可查看全国资料。点「图层」里的「全部关闭」可清除叠加内容。</p>
+ <p>省州轮廓基于 <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/" target="_blank" rel="noopener">Natural Earth Admin 1 v5.1.1</a>，经过简化。各地行政层级和年份不同，部分沿用旧区划，沿海、岛屿和边界附近取点可能有偏差。局部高亮只表示所选资料的统计范围。</p>
+ <p>经济作物采用 <a href="https://doi.org/10.7910/DVN/SWPENT" target="_blank" rel="noopener">IFPRI MapSPAM 2020 v2r2</a> 的 5 弧分格网，由 CGIAR Climate Action Data Hub 提供。按省界归并并分类筛选，地图标签举例展示具体作物，面板按收获面积估算值排序。两组条形图分别按照组内最大值绘制。跨地区比较请读取数值。全国概览采用 2024 年 FAOSTAT 数据，年份及分类不同。</p>
+ <p>宗教构成按当地普查或抽样调查列示，年份、年龄范围及分类因地而异。美国采用 Pew Research Center 2023–24 U.S. Religious Landscape Study，州级项目附有原始调查链接。遗产实例仅说明当地历史文化。语言代表点采用 <a href="https://github.com/glottolog/glottolog-cldf" target="_blank" rel="noopener">Glottolog</a>，部分城市位置采用 GeoNames，均依 CC BY 4.0 署名。地方文化实例参考 <a href="https://data.unesco.org/explore/dataset/whc001/" target="_blank" rel="noopener">UNESCO 世界遗产名录</a>、<a href="https://data.unesco.org/explore/dataset/cce001/" target="_blank" rel="noopener">创意城市网络</a>、非遗名录和地方机构。相关名录条目与 MapSPAM 衍生数据按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> 提供。</p>
+ <p>「专题」里的「主要的水文特征」可直接打开长江、黄河、恒河、亚马孙河，其他专题河流请点「跟着水流走」。从「支流导览」或地图上的支流进入上游，顺流抵达汇入口后可继续沿干流走。部分起点在真实源头下游，支流工程按实际所在河段另列。用进度条和倍速调整节奏，拖动地图可自由浏览，再点「跟随水流」恢复跟踪。点击沿河地名可暂停并查看资料。这个专题也可按大洲、河流和湖泊浏览，选中可查看水系全貌、补给及季节变化。名称与河湖轮廓来自 <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/" target="_blank" rel="noopener">Natural Earth 1:1000 万自然地理数据</a>，圣劳伦斯河及部分宽河口按海岸轮廓补绘了示意中心线。河线示意主要水道，水位和河岸会随季节变化。点位和线宽仅供地理浏览。专题外的水体也能搜索、定位和查看轮廓。</p>
+ <p>放大后，若启用「联网加载卫星影像与区域细节」，按视野向 <a href="https://cloudless.eox.at/license-non-commercial" target="_blank" rel="noopener">EOxCloudless 2025</a> 请求卫星影像，向 <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> 请求区域水系和地名。EOxCloudless <a href="https://cloudless.eox.at" target="_blank" rel="noopener">https://cloudless.eox.at</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2025)，影像按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 非商业使用。区域水系 © OpenMapTiles、<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>。影像按年合成，非实时照片，资料空缺、离线或网络受限时使用内置数据。</p>
+ <p>在内置区域以外，近景默认使用本地数据。可在「图层」中按需开启区域高程及卫星影像。在线网格间距随缩放与纬度变化，原数据精度因地区而异。无法获取时退回已有网格。南北纬 85° 附近及更高纬度仅提供全球视图。</p>
+ <p>按 <kbd>/</kbd> 搜索，<kbd>H</kbd> 隐藏或显示界面，<kbd>空格</kbd> 暂停或播放航线，平时开关自转，<kbd>R</kbd> 复位。</p>
+ <h3>地图与比例</h3>
+ <p>默认使用 WGS 84 椭球，扁率为 1 / 298.257223563。地形沿法线升降，椭球高由 ETOPO 高程和 EGM2008 大地水准面高度相加得到。用滚轮或加减键拉近、拉远，变焦不改变地球比例。</p>
+ <p>「椭球形状」可单独放大扁率或大地水准面起伏。「图层」可放大地势高差。山地和海沟的探索视角会自动放大高差，点「恢复真实比例」即可复原。地表明暗、海浪、云和光照经过视觉增强，均为模拟。世界全图采用等距圆柱投影，极区会被拉伸。</p>
+ <p>全球视图的地形网格为 8192 × 4096，在赤道附近每格约 4.9 公里。读数取网格附近的估算值。单独选中珠峰时显示<a href="https://www.mod.gov.cn/gfbw/gc/xjp/2020_213416/4875137.html" target="_blank" rel="noopener">中尼两国 2020 年公布的雪面高程</a>。海陆分界和内陆水体经过简化。地名仅作定位参考。</p>
+ <h3>数据来源</h3>
+ <p><a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener">Copernicus DEM GLO-30</a> 的地表高度可能包含植被和建筑。近景地名参考 Peakbagger、PeakWiki、<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> 和 GeoNames（经 Mapcarta）。</p>
+ <p>近景真彩色纹理来自 <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Sentinel-2 L2A</a>，经过拼接、重投影和渲染着色。Contains modified Copernicus Sentinel data 2021.</p>
+ <p lang="en">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+ <details><summary>在线 Terrain Tiles 数据及署名</summary>
+ <p><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Tilezen / Mapzen</a></p>
+ <p lang="en">ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017. Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada terrain data contains information licensed under the Open Government Licence – Canada. Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Mexico terrain data source: INEGI, Continental relief, 2016. New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway terrain data © Kartverket. United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p></details>
+ <p><a href="https://epsg.io/7030-ellipsoid" target="_blank" rel="noopener">WGS 84 · EPSG 7030</a> 参考椭球。<a href="https://github.com/OSGeo/PROJ-data/blob/master/us_nga/us_nga_README.txt" target="_blank" rel="noopener">美国 NGA · EGM2008</a> 大地水准面数据，经 PROJ-data 获取并降采样至 2048 × 1024。</p>
+ <p><a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA NCEI · ETOPO 2022</a> 冰面高程与海深数据，经降采样和量化处理。<a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/" target="_blank" rel="noopener">NASA Earth Observatory · Blue Marble</a> 2004 年 8 月地表合成影像，经缩放与着色。</p>
+ <p>地名参考 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> 和公开地理资料。云图由 <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> 提供，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 使用，调整了透明度和动态效果。3D 渲染使用 Three.js。</p>
+</dialog>
+<div id="boot"><div class="loader"></div><p>正在载入全球地形</p></div>
+<dialog id="deepTime" aria-labelledby="eraTitle">
+  <canvas id="eraGlobe" aria-hidden="true"></canvas>
+  <div class="eraHeader">
+    <div class="eraBrand"><svg width="37" height="37" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><g transform="rotate(24 22 22)"><circle cx="22" cy="22" r="16.5"/><ellipse cx="22" cy="22" rx="7.5" ry="16.5"/><path d="M7.6 14Q22 19 36.4 14M7.6 30Q22 25 36.4 30"/></g><path d="M7 19C-8 33 8 36 28 24C45 14 46 5 31 10" stroke-width="1.7"/><circle cx="34" cy="20" r="2.7" fill="currentColor" stroke="none"/></svg>地球漫游<span>大陆漂移</span></div>
+    <button id="eraSkip" autofocus><span>跳过片头</span><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M2 10H17M10 3L17 10L10 17"/></svg></button>
+  </div>
+  <div class="eraStory">
+    <div id="eraTime">距今 5.35 亿年</div>
+    <h1 id="eraTitle">远古的海陆</h1>
+    <p id="eraNote">冈瓦纳大陆横跨南半球，大片浅海淹没了陆地边缘。</p>
+  </div>
+  <div class="eraFoot">
+    <div class="eraMeta"><span id="eraPeriod">寒武纪</span><span id="eraStatus">正在载入古海岸线</span></div>
+    <div class="eraScrub">
+      <button id="eraPlay" aria-label="暂停" title="暂停"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path id="eraGlyph" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button>
+      <div class="eraTrack">
+        <input id="eraSeek" aria-label="大陆漂移时间轴" type="range" min="0" max="535" step="1" value="0">
+        <div id="eraMarks">
+          <button data-age="535">5.35 亿年前</button><button data-age="400">4 亿年前</button><button data-age="250">2.5 亿年前</button><button data-age="120">1.2 亿年前</button><button data-age="60">6000 万年前</button><button data-age="0">今天</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script type="application/octet-stream" id="paleo" data-file="assets/coasts-9e5eb952120d.pack"></script>
+<script>;(()=>{
+ const $=id=>document.getElementById(id),dialog=$('deepTime'),slider=$('eraSeek'),button=$('eraPlay'),canvas=$('eraGlobe')
+ const ages=[0,5,10,15,20,25,30,35,40,45,50,60,65,70,80,85,90,95,105,120,125,130,135,140,150,155,160,165,170,180,185,195,200,205,220,230,240,245,250,255,260,265,270,275,285,295,300,305,310,320,325,340,355,365,375,385,390,400,410,415,420,425,430,435,440,445,450,455,465,470,475,480,485,490,495,500,505,510,515,525,535],shader="#version 300 es\nprecision highp float;\nprecision highp sampler2DArray;\nout vec4 color;\nuniform vec2 screen;\nuniform vec2 center;\nuniform vec2 rotation;\nuniform float radius;\nuniform float focal;\nuniform vec3 pair;\nuniform sampler2DArray coast;\nuniform sampler2D grain;\nconst float PI=3.141592654;\nfloat rand(vec2 p){\n vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));\n q+=dot(q,q.yzx+33.33);\n return fract((q.x+q.y)*q.z);\n}\nvec3 sky(vec2 xy,float d){\n float h=max(0.,d-1.);\n vec3 deep=vec3(.009,.023,.052)+vec3(.013,.047,.091)*exp(-1.55*h);\n float a=exp(-h*4.);\n vec2 t=xy*900./max(screen.y,630.);\n vec2 id=floor(t/9.);\n float seed=rand(id),s=length(mod(t,9.)-vec2(1.5+rand(id+130.)*6.,1.5+rand(id+5.)*6.));\n float star=smoothstep(.855,1.,seed)*exp(-s*s*2.15)*(.23+pow(seed,80.)*.65);\n vec3 glow=vec3(.055,.23,.46)*exp(-h*24.)+vec3(.18,.49,.72)*exp(-h*140.);\n return deep+vec3(.095,.19,.29)*a*.52+glow*(.74+.3*normalize(xy-center).y)+star*vec3(.85,.94,1.);\n}\nvoid main(){\n vec2 xy=gl_FragCoord.xy;\n vec2 px=(xy-center)/radius;\n float d=length(px);\n if(d>1.){color=vec4(sky(xy,d),1.);return;}\n // Intersect each perspective ray with the unit sphere in view coordinates.\n float c=sqrt(1.+(focal/radius)*(focal/radius));\n vec3 eye=vec3(0.,0.,c),ray=normalize(vec3(xy-center,-focal));\n float h=-dot(ray,eye);\n vec3 n=normalize(eye+ray*(h-sqrt(max(0.,h*h+1.-c*c))));\n float lat=rotation.y;\n vec3 q=vec3(n.x,n.y*cos(lat)+n.z*sin(lat),n.z*cos(lat)-n.y*sin(lat));\n vec2 uv=vec2((atan(q.x,q.z)+rotation.x)/(2.*PI)+.5,.5-asin(clamp(q.y,-1.,1.))/PI);\n float k=mix(texture(coast,vec3(uv,pair.x)).r,texture(coast,vec3(uv,pair.y)).r,pair.z);\n float dist=(k*255.-128.)/6.;\n vec2 p=uv*vec2(2.,1.);\n float a=texture(grain,vec2(p.x*.5,p.y*.36)).r;\n float b=texture(grain,p).g;\n float f=texture(grain,p*2.).r;\n float m=texture(grain,p*4.).g;\n float detail=(b-.5)*.42+(f-.5)*.28+(m-.5)*.18;\n float landDist=dist+detail;\n float mask=smoothstep(-.23,.23,landDist);\n // The relief and lighting are illustrative. Shorelines are derived from the reconstructed paleogeographic maps.\n float ridge=1.-abs(2.*a-1.);\n float rock=pow(ridge,.65)*.37+b*.22+f*.18+m*.1;\n float height=smoothstep(-.8,1.5,landDist)*(.55+rock*1.4)+.06*landDist;\n vec2 slope=vec2(dFdx(height),dFdy(height))*min(2.,radius/258.);\n vec3 normal=normalize(n-vec3(slope,0.)*.91);\n vec3 L=normalize(vec3(-.68,.74,.66));\n float sun=dot(n,L);\n float lit=clamp(dot(normal,L)*.76+.52,.18,1.25);\n vec3 sand=vec3(.83,.69,.46),green=vec3(.19,.41,.29);\n vec3 land=mix(green,sand,smoothstep(.025,.69,abs(q.y)+detail*.65+(a-.5)*.53));\n land=mix(land,vec3(.55,.42,.28),smoothstep(.47,.76,rock)*.72);\n land=mix(land,vec3(.99,.92,.75),smoothstep(.67,.84,rock)*.9);\n land=mix(land,vec3(.89,.83,.62),.64*exp(-abs(landDist)*1.23));\n land*=lit*(.99+detail*.54);\n float shelf=exp(min(0.,landDist)*.26);\n vec3 water=mix(vec3(.02,.14,.26),vec3(.065,.49,.56),shelf);\n water+=vec3(.18,.34,.25)*exp(-abs(landDist)*1.48);\n water*=.92+detail*.14+(a-.5)*.09;\n float reflection=pow(max(dot(reflect(ray,n),L),0.),35.);\n water=water*(.56+.55*max(sun,0.))+vec3(.56,.76,.84)*reflection*.44;\n vec3 surf=mix(water,land,mask);\n float edge=1.-clamp(dot(n,-ray),0.,1.);\n surf=mix(surf,vec3(.145,.46,.78),.52*pow(edge,2.3));\n surf+=vec3(.35,.64,.82)*pow(edge,5.)*(.63+.37*sun);\n surf+=vec3(.012,.03,.05)*(.5-sun);\n float coverage=smoothstep(0.,1.,(1.-d)*radius);\n color=vec4(mix(sky(xy,1.),surf,coverage),1.);\n}\n",duration=23500,seen='earth:continental-history:v1'
+ const stages=[
+  [460,'远古的海陆','冈瓦纳大陆横跨南半球，大片浅海淹没了陆地边缘。'],
+  [360,'大陆靠近','海洋在一些大陆之间收窄，分散的陆块逐渐靠近。'],
+  [295,'陆块汇聚','南方的冈瓦纳大陆与北方的陆块相遇，山地在碰撞带隆起。'],
+  [200,'盘古大陆','今天的非洲与南美洲仍连在一起，巨大的泛大洋环绕着它们。'],
+  [145,'大陆裂开','北美洲和非洲之间出现新的洋盆，大西洋开始形成。'],
+  [85,'大西洋扩张','南美洲西移。看非洲西岸与南美洲东岸，两侧的轮廓依然相似。'],
+  [45,'印度向北','印度板块向欧亚大陆靠近，两者之间的特提斯洋逐渐缩小。'],
+  [6,'高山隆起','印度与欧亚大陆持续碰撞，喜马拉雅山脉逐渐抬升。'],
+  [0,'今日的轮廓','海陆格局已经很熟悉，脚下的板块仍在移动。']
+ ]
+ const periods=[[487,'寒武纪'],[444,'奥陶纪'],[420,'志留纪'],[359,'泥盆纪'],[299,'石炭纪'],[252,'二叠纪'],[201,'三叠纪'],[145,'侏罗纪'],[66,'白垩纪'],[23,'古近纪'],[2.58,'新近纪'],[0,'第四纪']]
+ const views=[[535,174,-28],[462,145,-34],[408,58,-39],[347,16,-25],[285,2,-6],[242,-3,1],[185,-10,9],[139,-15,3],[100,-10,-11],[60,56,-8],[28,84,15],[0,108,22]]
+ let running=false,elapsed=0,prev=0,raf=0,stamp=0,draw=null,gpu=null,token=0,finishTimer=0,closing=false,manual=false
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const clamp=t=>Math.min(1,Math.max(t,0)),ease=t=>t*t*(3-2*t),mix=(x,y,k)=>x+(y-x)*k
+ const label=t=>t<=0?'今天':t>=100?'距今 '+(t/100).toFixed(2).replace(/0$/,'')+' 亿年':'距今 '+t*100+' 万年'
+ function orient(ma){
+   let i=1
+   while(i<views.length-1&&ma<views[i][0])i++
+   const a=views[i-1],b=views[i],t=(a[0]-ma)/(a[0]-b[0])
+   return [1,2].map(j=>mix(a[j],b[j],mix(t,ease(t),.56))*Math.PI/180)
+ }
+ function initGl(bytes){
+   const gl=gpu=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false})
+   if(!gl)throw Error('无法使用 WebGL 2')
+   const prog=gl.createProgram()
+   function compile(type,code){
+     const s=gl.createShader(type)
+     gl.shaderSource(s,code);gl.compileShader(s)
+     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+     gl.attachShader(prog,s);gl.deleteShader(s)
+   }
+   compile(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}')
+   compile(gl.FRAGMENT_SHADER,shader)
+   gl.linkProgram(prog)
+   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+   gl.useProgram(prog)
+   const loc=k=>gl.getUniformLocation(prog,k)
+   const textures=[]
+   function setup(i,type,name){
+     gl.activeTexture(gl.TEXTURE0+i)
+     let tex=gl.createTexture()
+     textures.push(tex);gl.bindTexture(type,tex)
+     gl.texParameteri(type,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+     gl.texParameteri(type,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+     gl.texParameteri(type,gl.TEXTURE_WRAP_S,gl.REPEAT)
+     gl.texParameteri(type,gl.TEXTURE_WRAP_T,i?gl.REPEAT:gl.CLAMP_TO_EDGE)
+     gl.uniform1i(loc(name),i)
+   }
+   setup(0,gl.TEXTURE_2D_ARRAY,'coast')
+   gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.R8,512,256,ages.length,0,gl.RED,gl.UNSIGNED_BYTE,bytes)
+   setup(1,gl.TEXTURE_2D,'grain')
+   let seed=7334
+   const noise=Uint8Array.from({length:256*256*2},()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>24})
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,256,256,0,gl.RG,gl.UNSIGNED_BYTE,noise)
+   const U=Object.fromEntries(['rotation','pair','center','radius','screen','focal'].map(k=>[k,loc(k)]))
+   function render(ma){
+     const W=dialog.clientWidth,H=dialog.clientHeight,s=Math.min(devicePixelRatio,1.55,Math.sqrt(1720000/(W*H)))
+     const w=Math.round(s*W),h=Math.round(s*H)
+     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
+     const portrait=W/H<=1.1,settle=ease(clamp((22-ma)/22)),angle=orient(ma)
+     const diam=Math.min(W*(W<=640?.91:.87),Math.max(.62*H,H-(H<540?133:194)))
+     const r=portrait?Math.min(.414*W,H*.239,(H-268)/2.35):Math.min(W*.268,H*(H<510?.305:.36))
+     const zoom=1-.065*ease(clamp((ma-500)/35))
+     gl.uniform1f(U.radius,s*mix(Math.max(65,r)*zoom,diam/2,settle))
+     gl.uniform1f(U.focal,.5*h/Math.tan(16*Math.PI/180))
+     gl.uniform2f(U.screen,w,h)
+     gl.uniform2f(U.center,mix(w*(portrait?.5:.645),w/2,settle),mix(h*(portrait?.641:.551),h/2,settle))
+     gl.uniform2f(U.rotation,...angle)
+     let k=1
+     while(k<ages.length-1&&ma>ages[k])k++
+     gl.uniform3f(U.pair,k-1,k,clamp((ma-ages[k-1])/(ages[k]-ages[k-1])))
+     gl.drawArrays(gl.TRIANGLES,0,3)
+   }
+   render.free=()=>{textures.forEach(t=>gl.deleteTexture(t));gl.deleteProgram(prog);canvas.width=canvas.height=1}
+   return render
+ }
+ function update(){
+   if(!dialog.open||closing)return
+   const ma=535*(1-clamp(elapsed/duration)),n=Math.round(ma),[age,title,note]=stages.find(s=>ma>=s[0])
+   const time=label(n)
+   if($('eraTime').textContent!==time){
+     $('eraTime').textContent=time
+     slider.setAttribute('aria-valuetext',time)
+   }
+   slider.value=535-n;slider.style.setProperty('--part',(535-ma)*100/535+'%')
+   if($('eraTitle').textContent!==title){$('eraTitle').textContent=title;$('eraNote').textContent=note}
+   $('eraPeriod').textContent=periods.find(s=>ma>=s[0])[1]
+   const fade=running?ease(clamp(ma/18)):1
+   dialog.querySelector('.eraStory').style.opacity=fade
+   draw?.(ma)
+ }
+ function tick(now){
+   if(!running||!dialog.open||!draw||closing)return
+   raf=requestAnimationFrame(tick)
+   if(document.hidden){prev=0;return}
+   if(now-stamp<30)return
+   if(prev)elapsed+=Math.min(130,now-prev)
+   prev=stamp=now
+   update()
+   if(elapsed>duration+350)exit(true)
+ }
+ function play(on){
+   cancelAnimationFrame(raf);prev=stamp=0;running=on
+   button.setAttribute('aria-label',button.title=on?'暂停':'继续播放')
+   $('eraGlyph').setAttribute('d',on?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 2L18 10L5 18Z')
+   if(on&&draw)raf=requestAnimationFrame(tick)
+ }
+ function seek(age){play(false);elapsed=(535-age)/535*duration;update()}
+ function exit(fade=false){
+   if(!dialog.open||closing)return
+   closing=true;token++;play(false)
+   const done=()=>{
+     dialog.close();dialog.classList.remove('leaving');draw?.free();draw=null;gpu=null;closing=false
+     if(manual)$('info')?.focus({preventScroll:true})
+   }
+   if(fade&&!reduce.matches){dialog.classList.add('leaving');finishTimer=setTimeout(done,850)}
+   else done()
+ }
+ async function load(){
+   const source=$('paleo')
+   let zip
+   if(source.dataset.file){
+     const res=await fetch(source.dataset.file)
+     if(!res.ok)throw Error('未能载入古海岸线')
+     zip=await res.blob()
+   }else zip=new Blob([Uint8Array.from(atob(source.textContent),c=>c.charCodeAt(0))])
+   const bytes=new Uint8Array(await new Response(zip.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+   if(bytes.length!==512*256*ages.length)throw Error('古海岸线数据不完整')
+   return bytes
+ }
+ async function show(replay=false){
+   if(dialog.open)return
+   const id=++token
+   manual=replay;elapsed=0;clearTimeout(finishTimer)
+   if($('manual').open)$('manual').close()
+   dialog.showModal()
+   $('eraStatus').textContent='正在载入古海岸线'
+   $('eraSkip').querySelector('span').textContent=replay?'返回地图':'跳过片头'
+   play(true);update()
+   try{
+     const bytes=await load()
+     if(id!==token)return
+     draw=initGl(bytes)
+     $('eraStatus').textContent='古海岸线复原 · 81 期数据插值'
+     update();play(running)
+   }catch(e){
+     if(id!==token)return
+     console.warn('大陆漂移片头',e)
+     $('eraStatus').textContent='片头载入失败，即将返回地图'
+     setTimeout(()=>{if(id===token)exit()},1300)
+   }
+ }
+ button.onclick=()=>{if(!running&&elapsed>=duration)elapsed=0;play(!running);update()}
+ $('eraSkip').onclick=()=>exit()
+ slider.oninput=()=>seek(535-Number(slider.value))
+ for(const b of $('eraMarks').children){b.style.left=(535-Number(b.dataset.age))*100/535+'%';b.onclick=()=>seek(Number(b.dataset.age))}
+ dialog.addEventListener('cancel',e=>{e.preventDefault();exit()})
+ dialog.addEventListener('keydown',e=>{
+   e.stopPropagation()
+   if(e.code==='Space'&&!e.repeat){e.preventDefault();button.click()}
+   if(e.key==='Escape'){e.preventDefault();exit()}
+ })
+ addEventListener('resize',()=>{if(dialog.open&&!closing)update()})
+ $('eraReplay').onclick=()=>show(true)
+ let watched=false
+ try{watched=!!sessionStorage.getItem(seen)}catch{}
+ if(location.hash==='#intro'||(!location.hash&&!document.body.dataset.industry&&!reduce.matches&&!watched)){
+   try{sessionStorage.setItem(seen,'yes')}catch{}
+   show()
+ }
+})()
+</script>
+<script>;(async()=>{
+ const parts=[["assets/map01-4083c306bb7f.pack",1878470],["assets/map02-4d3e4c3a2e4f.pack",1875478],["assets/map03-ebc2b7ee7099.pack",1878905],["assets/map04-147b2f21052b.pack",1877327],["assets/map05-60eb3d06e911.pack",1877963],["assets/map06-e1dafaa4cf40.pack",1877942],["assets/map07-5345657801d4.pack",1878446],["assets/map08-793f9bfe75bd.pack",1854933],["assets/map09-0fcdd7210703.pack",1829462],["assets/map10-4fb0fc095f72.pack",1560805],["assets/map11-28d481c029c2.pack",1882690],["assets/map12-a9ab5582e890.pack",1839314],["assets/map13-5b150ae047cb.pack",1880158],["assets/map14-aaddc008caa7.pack",1881167],["assets/map15-5e2e9bc4ad2c.pack",1881324],["assets/map16-513babf86be6.pack",1881447],["assets/map17-7f7c88ad6a03.pack",1881374],["assets/map18-96c6e2532273.pack",1881580],["assets/map19-875277a3e8e5.pack",1881057],["assets/map20-3c3c0afebf65.pack",1881735],["assets/map21-6f510b325390.pack",1881456],["assets/map22-009352956d59.pack",1881620],["assets/map23-08666bb71adc.pack",1881677],["assets/map24-4532c1087b3e.pack",1874339],["assets/map25-a14b72aa0ff9.pack",1880904],["assets/map26-c6fd6e732fe4.pack",1856632],["assets/map27-cadcbb02579f.pack",1881668],["assets/map28-326cda63e6f3.pack",1882329],["assets/map29-b60e1aa95664.pack",1882589],["assets/map30-2817596ce684.pack",1882509],["assets/map31-ae0fc34f6814.pack",793090]],app="assets/earth-13af6c69ea72.js",boot=document.getElementById('boot'),msg=boot.querySelector('p')
+ const buffers=[],sum=parts.reduce((n,[,size])=>n+size,0)
+ let loaded=0,idx=0,stopped=false
+ const update=()=>{if(!stopped)msg.textContent='载入地形与专题数据　'+Math.round(loaded/sum*100)+'%'}
+ async function piece([file,size]){
+   for(let i=0;i<3;i++){
+     const ctl=new AbortController(),deadline=setTimeout(()=>ctl.abort(),45000)
+     try{
+       const res=await fetch(file,{signal:ctl.signal,cache:i?'reload':'default'})
+       if(!res.ok)throw Error('下载失败')
+       const raw=await res.arrayBuffer()
+       if(raw.byteLength!==size)throw Error('数据不完整')
+       const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+       loaded+=size;update();return buf
+     }catch(e){
+       if(i===2)throw e
+       await new Promise(done=>setTimeout(done,700*(i+1)))
+     }finally{clearTimeout(deadline)}
+   }
+ }
+ async function worker(){
+   while(!stopped&&idx<parts.length){const k=idx++;buffers[k]=await piece(parts[k])}
+ }
+ try{
+   update()
+   await Promise.all(Array.from({length:5},worker))
+   msg.textContent='正在生成三维地球'
+   const data=new Blob(buffers)
+   buffers.length=0
+   const tree=document.createElement('template')
+   tree.innerHTML=await data.text()
+   document.body.appendChild(tree.content)
+   const js=document.createElement('script')
+   js.src=app
+   await new Promise((resolve,reject)=>{js.onload=resolve;js.onerror=reject;document.body.appendChild(js)})
+ }catch(e){
+   stopped=true
+   console.warn('地球数据载入失败',e)
+   msg.textContent=typeof DecompressionStream==='undefined'?'请使用较新版本的 Edge、Chrome、Safari 或 Firefox。':'地图数据没有载入完整，请检查网络后重试。'
+   boot.style.pointerEvents='auto'
+   boot.querySelector('.loader')?.remove()
+   const retry=document.createElement('button')
+   retry.textContent='重新载入'
+   retry.onclick=()=>location.reload()
+   boot.appendChild(retry)
+ }
+})()
+</script>
+</body>
+</html>
